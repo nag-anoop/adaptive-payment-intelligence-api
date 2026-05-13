@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>APIX API Specification</title>
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body class="reference-page">
+    <header class="reference-header">
+      <a class="button secondary" href="./index.html">Back to API docs</a>
+      <div>
+        <div class="eyebrow">Reference</div>
+        <h1>API Specification</h1>
+        <p class="lead">
+          Authentication, idempotency, endpoint groups, and representative request/response examples for local API integration.
+        </p>
+      </div>
+    </header>
+
+    <main class="reference-layout">
+      <article class="reference-content">
+        <section class="reference-section">
+          <h2>Base URL</h2>
+          <pre class="code-block"><code>http://localhost:8000/api/v1</code></pre>
+        </section>
+
+        <section class="reference-section">
+          <h2>Authentication Headers</h2>
+          <div class="reference-table">
+            <div><strong>X-Partner-Id</strong><span>Required tenant identifier, for example `BANK_001`.</span></div>
+            <div><strong>X-API-Key</strong><span>Required raw API key. The server stores only a derived hash.</span></div>
+            <div><strong>X-Idempotency-Key</strong><span>Required for mutating requests to make retries safe.</span></div>
+            <div><strong>X-Trace-Id</strong><span>Optional client trace ID. The server generates one when omitted.</span></div>
+          </div>
+        </section>
+
+        <section class="reference-section">
+          <h2>Endpoint Catalog</h2>
+          <div class="endpoint-grid">
+            <article><span>Platform</span><strong>GET /health</strong><strong>GET /metrics</strong></article>
+            <article><span>Tenants</span><strong>POST /tenants</strong><strong>GET /tenants/{partner_id}</strong></article>
+            <article><span>Balance</span><strong>POST /balances/snapshots</strong></article>
+            <article><span>Risk</span><strong>POST /mandates/risk</strong><strong>POST /mandates/batch-risk</strong><strong>POST /obligations/risk</strong></article>
+            <article><span>Intelligence</span><strong>POST /recommendations/payment-action</strong><strong>POST /retries/optimize</strong><strong>POST /explanations</strong></article>
+            <article><span>Engagement</span><strong>POST /nudges/generate</strong><strong>POST /nudges/events</strong><strong>POST /outcomes/attempts</strong></article>
+            <article><span>Audit</span><strong>POST /handoffs</strong><strong>GET /audit/decisions/{decision_id}</strong></article>
+            <article><span>AI docs</span><strong>POST /docs-chat/query</strong><strong>POST /copilot/query</strong></article>
+          </div>
+        </section>
+
+        <section class="reference-section">
+          <h2>Example Risk Request</h2>
+          <pre class="code-block"><code>curl -sS -X POST "http://localhost:8000/api/v1/mandates/risk" \
+  -H "Content-Type: application/json" \
+  -H "X-Partner-Id: BANK_001" \
+  -H "X-API-Key: demo-api-key-1234" \
+  -H "X-Idempotency-Key: risk-demo-001" \
+  -d '{
+    "decision_id": "DECISION_123",
+    "mandate_ref": "MANDATE_001",
+    "user_ref": "USER_001",
+    "amount": 2500,
+    "currency": "INR",
+    "due_date": "2026-05-05",
+    "payment_category": "UTILITY",
+    "available_balance": 15000,
+    "upcoming_outflows": 2000,
+    "consent_id": "CONSENT_DEMO_001",
+    "consent_status": "ACTIVE"
+  }'</code></pre>
+        </section>
+
+        <section class="reference-section">
+          <h2>Representative Response</h2>
+          <pre class="code-block"><code>{
+  "decision_id": "DECISION_123",
+  "risk_score": 0.025,
+  "risk_level": "LOW",
+  "reason_codes": ["LOW_RISK_SUFFICIENT_BALANCE"],
+  "recommendation": "NO_ACTION",
+  "execution_boundary": "RECOMMENDATION_ONLY",
+  "requires_user_authorization": true,
+  "audit_id": "5136855f-1a7c-4390-82ba-7ad90354d260",
+  "trace_id": "83634d19-3ab4-4091-8d35-e4e4ab437564",
+  "rule_version": "v1"
+}</code></pre>
+        </section>
+
+        <section class="reference-section">
+          <h2>Error Shape</h2>
+          <pre class="code-block"><code>{
+  "error": "Idempotency conflict",
+  "code": "IDEMPOTENCY_CONFLICT",
+  "trace_id": "54b2f800-6273-465d-87e1-33d1219bb148"
+}</code></pre>
+        </section>
+      </article>
+
+      <aside class="reference-rail">
+        <section class="utility-card compact-card">
+          <h2>Related References</h2>
+          <a href="./security.html">Security model</a>
+          <a href="./regulatory_boundaries.html">Regulatory boundaries</a>
+          <a href="./database_design.html">Database design</a>
+          <a href="./er_diagram.html">ER diagram</a>
+          <a href="./openapi.json">OpenAPI JSON</a>
+        </section>
+      </aside>
+    </main>
+  </body>
+</html>

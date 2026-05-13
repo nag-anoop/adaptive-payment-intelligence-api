@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>APIX Security Model</title>
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body class="reference-page">
+    <header class="reference-header">
+      <a class="button secondary" href="./index.html">Back to API docs</a>
+      <div>
+        <div class="eyebrow">Reference</div>
+        <h1>Security Model</h1>
+        <p class="lead">
+          Tenant-scoped authentication, idempotency, request hardening, and secret-handling expectations for the APIX service.
+        </p>
+      </div>
+    </header>
+
+    <main class="reference-layout">
+      <article class="reference-content">
+        <section class="reference-section">
+          <h2>Authentication</h2>
+          <p>
+            APIX uses API key authentication with `X-Partner-Id` and `X-API-Key`. Credentials carry scopes and a
+            per-minute bank rate limit. Stored API-key material is derived, not stored as raw API keys.
+          </p>
+          <div class="reference-table">
+            <div><strong>Partner ID</strong><span>Identifies the tenant boundary for protected data access.</span></div>
+            <div><strong>API key</strong><span>Authenticates partner requests and maps to credential state/scopes.</span></div>
+            <div><strong>Scopes</strong><span>Constrain authorized operations for the credential.</span></div>
+            <div><strong>Rate limit</strong><span>Limits request volume per partner credential policy.</span></div>
+          </div>
+        </section>
+
+        <section class="reference-section">
+          <h2>Mutation Safety</h2>
+          <p>
+            Mutating APIs require `X-Idempotency-Key`. Replaying the same key with the same request returns the stored
+            response. Replaying the same key with a different request returns `IDEMPOTENCY_CONFLICT`.
+          </p>
+        </section>
+
+        <section class="reference-section">
+          <h2>Implemented Hardening</h2>
+          <div class="check-grid">
+            <span>Bank-scoped authorization</span>
+            <span>Trace IDs through `X-Trace-Id`</span>
+            <span>CORS allowlist from `CORS_ALLOW_ORIGINS`</span>
+            <span>Request body limit from `MAX_REQUEST_BYTES`</span>
+            <span>`X-Content-Type-Options` response header</span>
+            <span>`X-Frame-Options` response header</span>
+            <span>`Referrer-Policy` response header</span>
+            <span>Structured errors without stack traces</span>
+            <span>Non-root Docker users</span>
+            <span>Bearer-protected internal metrics</span>
+          </div>
+        </section>
+
+        <section class="reference-section">
+          <h2>Secret Handling</h2>
+          <p>
+            Secrets are passed through environment variables and are not baked into Docker images. Demo defaults in
+            Compose are for local development only.
+          </p>
+          <ul class="note-list">
+            <li>Keep real credentials in `.env`, deployment secrets, or a managed vault.</li>
+            <li>Never commit `.env`; it is ignored by Git.</li>
+            <li>Do not log raw API keys, bearer tokens, payment credentials, or PIN-like secrets.</li>
+            <li>Rotate `API_KEY_SALT`, partner API keys, and `METRICS_SCRAPE_TOKEN` for shared environments.</li>
+          </ul>
+        </section>
+      </article>
+
+      <aside class="reference-rail">
+        <section class="utility-card compact-card">
+          <h2>Related References</h2>
+          <a href="./api_reference.html">API specification</a>
+          <a href="./regulatory_boundaries.html">Regulatory boundaries</a>
+          <a href="./database_design.html">Database design</a>
+          <a href="./er_diagram.html">ER diagram</a>
+        </section>
+      </aside>
+    </main>
+  </body>
+</html>

@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>APIX Database Design</title>
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body class="reference-page">
+    <header class="reference-header">
+      <a class="button secondary" href="./index.html">Back to API docs</a>
+      <div>
+        <div class="eyebrow">Reference</div>
+        <h1>Database Design</h1>
+        <p class="lead">
+          Tenant-scoped persistence model, migration rules, integrity constraints, and query paths for APIX.
+        </p>
+      </div>
+    </header>
+
+    <main class="reference-layout">
+      <article class="reference-content">
+        <section class="reference-section">
+          <h2>Migration Strategy</h2>
+          <p>
+            Alembic is the primary migration path. Production workflows should run `alembic upgrade head`.
+            `Base.metadata.create_all()` remains available only as a local startup fallback.
+          </p>
+        </section>
+
+        <section class="reference-section">
+          <h2>Tenancy Rule</h2>
+          <p>
+            Bank-owned data is scoped by `partner_id`. Risk, audit, handoff, consent, knowledge, and idempotency
+            lookups must include `partner_id` in repository filters.
+          </p>
+        </section>
+
+        <section class="reference-section">
+          <h2>Important Tables</h2>
+          <div class="reference-table table-compact">
+            <div><strong>partner_tenants</strong><span>Bank tenant profile, branding JSON, and policy JSON.</span></div>
+            <div><strong>api_credentials</strong><span>Hashed API keys, scopes, status, and bank rate limits.</span></div>
+            <div><strong>consent_contexts</strong><span>Consent status and scope evidence.</span></div>
+            <div><strong>risk_decisions</strong><span>Risk score, recommendation, trace ID, rule version, policy version, and audit ID.</span></div>
+            <div><strong>audit_events</strong><span>Decision timeline with trace ID, idempotency key, consent ID, and summaries.</span></div>
+            <div><strong>partner_handoffs</strong><span>Non-execution handoffs into bank-controlled flows.</span></div>
+            <div><strong>idempotency_records</strong><span>Partner, endpoint, key, request hash, and stored response.</span></div>
+            <div><strong>knowledge_documents / knowledge_chunks</strong><span>Local deterministic retrieval corpus.</span></div>
+            <div><strong>copilot_conversations / copilot_messages</strong><span>Optional feature-flagged copilot transcript storage.</span></div>
+          </div>
+        </section>
+
+        <section class="reference-section">
+          <h2>Tenant-Scoped Uniqueness</h2>
+          <div class="check-grid">
+            <span>consent_contexts(partner_id, consent_id)</span>
+            <span>risk_decisions(partner_id, decision_id)</span>
+            <span>payment_attempts(partner_id, attempt_id)</span>
+            <span>nudge_events(partner_id, event_id)</span>
+            <span>partner_handoffs(partner_id, handoff_id)</span>
+            <span>nudges(partner_id, nudge_id)</span>
+            <span>knowledge_documents(partner_id, document_id)</span>
+            <span>knowledge_chunks(partner_id, chunk_id)</span>
+            <span>copilot_conversations(partner_id, conversation_id)</span>
+            <span>idempotency_records(partner_id, endpoint, idempotency_key)</span>
+          </div>
+        </section>
+
+        <section class="reference-section">
+          <h2>Query Path Indexes</h2>
+          <ul class="note-list">
+            <li>Latest balance lookup by `partner_id`, `user_ref`, and `observed_at`.</li>
+            <li>Audit timeline by `partner_id` and `decision_id`.</li>
+            <li>Recent risk decisions by `partner_id` and `created_at`.</li>
+            <li>Partner risk filtering by `partner_id`, `risk_level`, and `created_at`.</li>
+            <li>Obligation lookup by `partner_id` and `obligation_id`.</li>
+            <li>Attempt analytics by `partner_id`, `decision_id`, `status`, and `attempted_at`.</li>
+            <li>Nudge analytics by `partner_id`, `decision_id`, `event_type`, and `occurred_at`.</li>
+            <li>Handoff lookup by `partner_id`, `decision_id`, `status`, and `created_at`.</li>
+          </ul>
+        </section>
+      </article>
+
+      <aside class="reference-rail">
+        <section class="utility-card compact-card">
+          <h2>Related References</h2>
+          <a href="./api_reference.html">API specification</a>
+          <a href="./security.html">Security model</a>
+          <a href="./regulatory_boundaries.html">Regulatory boundaries</a>
+          <a href="./er_diagram.html">ER diagram</a>
+        </section>
+      </aside>
+    </main>
+  </body>
+</html>

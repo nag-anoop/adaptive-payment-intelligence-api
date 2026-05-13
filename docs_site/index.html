@@ -1,0 +1,245 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>APIX API Documentation</title>
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <div class="app-shell">
+      <aside class="sidebar" aria-label="Documentation navigation">
+        <div class="brand">
+          <div class="brand-mark">AX</div>
+          <div>
+            <div class="brand-name">APIX</div>
+            <div class="brand-subtitle">Bank-first payment intelligence</div>
+          </div>
+        </div>
+
+        <label class="search-box">
+          <span>Search docs</span>
+          <input id="searchInput" type="search" placeholder="risk, nudge, idempotency..." />
+        </label>
+
+        <nav class="nav-group">
+          <a href="#overview">Overview</a>
+          <a href="#quickstart">Quickstart</a>
+          <a href="#auth">Authentication</a>
+          <a href="#workflows">Workflows</a>
+          <a href="#endpoints">Endpoints</a>
+          <a href="#boundaries">Boundaries</a>
+          <a href="#errors">Errors</a>
+        </nav>
+
+        <div class="status-card">
+          <div class="status-dot"></div>
+          <div>
+            <strong>Local API</strong>
+            <span>http://localhost:8000/api/v1</span>
+          </div>
+        </div>
+      </aside>
+
+      <main class="content">
+        <section id="overview" class="section intro-grid">
+          <div>
+            <div class="eyebrow">API documentation</div>
+            <h1>Decision intelligence for recurring payments.</h1>
+            <p class="lead">
+              APIX helps banks score mandate risk, use bank-owned or consented balance context,
+              recommend safe customer actions, generate nudges, explain decisions, and create
+              auditable handoffs into bank-controlled payment flows.
+            </p>
+            <div class="actions">
+              <a class="button primary" href="#quickstart">Start integrating</a>
+              <a class="button secondary" href="./context_flow_simulation.html">Context simulation</a>
+              <a class="button secondary" href="./er_diagram.html">ER diagram</a>
+              <a class="button secondary" href="./openapi.json">OpenAPI JSON</a>
+            </div>
+          </div>
+          <div class="system-map" aria-label="APIX workflow map">
+            <div class="map-node partner">Bank app</div>
+            <div class="map-rail"></div>
+            <div class="map-node api">APIX API</div>
+            <div class="map-rail"></div>
+            <div class="map-node output">Recommendation + audit</div>
+            <div class="map-note">No payment execution. No PIN collection. No credential storage. No partner balance exposure without consent.</div>
+          </div>
+        </section>
+
+        <section id="quickstart" class="section">
+          <div class="section-heading">
+            <div>
+              <div class="eyebrow">Quickstart</div>
+              <h2>Make your first risk decision</h2>
+            </div>
+            <button class="icon-button" data-copy-target="quickstartCurl" title="Copy cURL">Copy</button>
+          </div>
+            <p>
+              Send a mandate summary with bank-owned or explicitly consented balance signals. For production-style
+              integration, every mutating request needs an idempotency key.
+            </p>
+          <pre class="code-block"><code id="quickstartCurl">curl -sS -X POST "http://localhost:8000/api/v1/mandates/risk" \
+  -H "Content-Type: application/json" \
+  -H "X-Partner-Id: BANK_001" \
+  -H "X-API-Key: demo-api-key-1234" \
+  -H "X-Idempotency-Key: risk-demo-001" \
+  -d '{
+    "decision_id": "DECISION_123",
+    "mandate_ref": "MANDATE_001",
+    "user_ref": "USER_001",
+    "amount": 2500,
+    "currency": "INR",
+    "due_date": "2026-05-05",
+    "payment_category": "UTILITY",
+    "available_balance": 15000,
+    "upcoming_outflows": 2000,
+    "consent_id": "CONSENT_DEMO_001",
+    "consent_status": "ACTIVE"
+  }'</code></pre>
+        </section>
+
+        <section id="auth" class="section split">
+          <div>
+            <div class="eyebrow">Authentication</div>
+            <h2>Headers every partner should understand</h2>
+            <p>
+              APIX uses partner-scoped API keys. Mutating endpoints also require idempotency, so
+              retries are safe and duplicate submissions do not create duplicate decisions.
+            </p>
+          </div>
+          <div class="header-table">
+            <div><strong>X-Partner-Id</strong><span>Tenant identifier, e.g. BANK_001</span></div>
+            <div><strong>X-API-Key</strong><span>Bank API key with scopes</span></div>
+            <div><strong>X-Idempotency-Key</strong><span>Required for POST endpoints</span></div>
+            <div><strong>X-Trace-Id</strong><span>Optional client trace ID</span></div>
+          </div>
+        </section>
+
+        <section id="workflows" class="section">
+          <div class="eyebrow">Workflows</div>
+          <h2>Common integration paths</h2>
+          <div class="workflow-grid">
+            <article>
+              <span class="step">01</span>
+              <h3>Direct risk scoring</h3>
+              <p>Send balance fields directly in `/mandates/risk` when your bank backend already has a fresh, bank-owned or consent-backed summary.</p>
+            </article>
+            <article>
+              <span class="step">02</span>
+              <h3>Balance snapshot first</h3>
+              <p>Push `/balances/snapshots`, then score risk later without repeating balance fields. APIX uses the latest fresh bank-owned or consented snapshot.</p>
+            </article>
+            <article>
+              <span class="step">03</span>
+              <h3>Partner operations</h3>
+              <p>Run `/mandates/batch-risk`, generate bank nudges, and use retry windows to prioritize recovery or customer communication actions.</p>
+            </article>
+            <article>
+              <span class="step">04</span>
+              <h3>Compliance review</h3>
+              <p>Use explanations and audit trails to reconstruct why a decision was made and confirm no execution occurred or raw balance was exposed to partners without explicit consent.</p>
+            </article>
+          </div>
+        </section>
+
+        <section id="endpoints" class="section">
+          <div class="section-heading">
+            <div>
+              <div class="eyebrow">Endpoint guide</div>
+              <h2>APIs with context, examples, and safety notes</h2>
+            </div>
+            <select id="categoryFilter" aria-label="Filter endpoint category">
+              <option value="all">All categories</option>
+              <option value="Core">Core</option>
+              <option value="Risk">Risk</option>
+              <option value="Intelligence">Intelligence</option>
+              <option value="Analytics">Analytics</option>
+              <option value="Compliance">Compliance</option>
+              <option value="Admin">Admin</option>
+            </select>
+          </div>
+          <div id="endpointList" class="endpoint-list"></div>
+        </section>
+
+        <section id="boundaries" class="section boundary-section">
+          <div>
+            <div class="eyebrow">Regulatory boundary</div>
+            <h2>What APIX will not do</h2>
+            <p>
+              APIX is a recommendation and audit system. It does not execute debits, collect UPI PINs,
+              store payment credentials, modify mandates directly, expose raw balance to partners without consent, or bypass bank authorization flows.
+            </p>
+          </div>
+          <div class="boundary-grid">
+            <span>EXECUTE_PAYMENT</span>
+            <span>COLLECT_UPI_PIN</span>
+            <span>STORE_CVV</span>
+            <span>MODIFY_MANDATE_DIRECTLY</span>
+            <span>POOL_FUNDS</span>
+            <span>SCRAPE_BANK_ACCOUNT</span>
+          </div>
+        </section>
+
+        <section id="errors" class="section">
+          <div class="eyebrow">Errors</div>
+          <h2>Structured failures with trace IDs</h2>
+          <p>Errors are JSON, do not expose stack traces, and include a trace ID for support and audit correlation.</p>
+          <pre class="code-block"><code>{
+  "error": "Idempotency conflict",
+  "code": "IDEMPOTENCY_CONFLICT",
+  "trace_id": "54b2f800-6273-465d-87e1-33d1219bb148"
+}</code></pre>
+        </section>
+      </main>
+
+      <aside class="right-rail" aria-label="API utilities">
+        <section class="utility-card">
+          <h2>Request builder</h2>
+          <label>Base URL<input id="baseUrl" value="http://localhost:8000/api/v1" /></label>
+          <label>Bank ID<input id="partnerId" value="BANK_001" /></label>
+          <label>Bank API key<input id="apiKey" value="demo-api-key-1234" /></label>
+          <label>Idempotency key<input id="idempotencyKey" value="demo-key-001" /></label>
+          <label>Docs chat mode<select id="docsChatMode"><option value="backend">Backend LLM/RAG</option><option value="local">Browser local RAG</option></select></label>
+          <button id="refreshExamples" class="button primary full">Refresh examples</button>
+        </section>
+
+        <section class="utility-card compact-card">
+          <h2>Reference links</h2>
+          <a href="./api_reference.html">API specification</a>
+          <a href="./security.html">Security model</a>
+          <a href="./regulatory_boundaries.html">Regulatory boundaries</a>
+          <a href="./database_design.html">Database design</a>
+          <a href="./er_diagram.html">ER diagram</a>
+        </section>
+      </aside>
+    </div>
+
+    <section id="chatWidget" class="chat-widget minimized" aria-label="APIX documentation assistant">
+      <button id="chatLauncher" class="chat-launcher" type="button" aria-expanded="false" aria-controls="chatPanel">
+        <span class="chat-launcher-icon">?</span>
+        <span>Ask APIX Docs</span>
+      </button>
+      <div id="chatPanel" class="chat-panel">
+        <div class="chat-heading">
+          <div>
+            <h2>Ask APIX Docs</h2>
+            <p id="chatModeLabel">Backend LLM/RAG with local fallback.</p>
+          </div>
+          <div class="chat-actions">
+            <span class="rag-pill">Grounded</span>
+            <button id="chatMinimize" class="chat-minimize" type="button" title="Minimize chat">-</button>
+          </div>
+        </div>
+        <div id="chatLog" class="chat-log" aria-live="polite"></div>
+        <form id="chatForm" class="chat-form">
+          <input id="chatInput" placeholder="How do I use balance snapshots?" />
+          <button type="submit">Ask</button>
+        </form>
+      </div>
+    </section>
+
+    <script src="./app.js"></script>
+  </body>
+</html>

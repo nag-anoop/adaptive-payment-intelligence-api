@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>APIX Regulatory Boundaries</title>
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body class="reference-page">
+    <header class="reference-header">
+      <a class="button secondary" href="./index.html">Back to API docs</a>
+      <div>
+        <div class="eyebrow">Reference</div>
+        <h1>Regulatory Boundaries</h1>
+        <p class="lead">
+          The operational boundary that keeps APIX a bank-side decision-support API, not a payment executor or funds-flow platform.
+        </p>
+      </div>
+    </header>
+
+    <main class="reference-layout">
+      <article class="reference-content">
+        <section class="reference-section">
+          <h2>APIX Is Decision Support</h2>
+          <p>
+            APIX evaluates context, returns recommendations, records evidence, and supports bank-controlled workflows.
+            It does not move money or replace regulated authorization flows.
+          </p>
+        </section>
+
+        <section class="reference-section">
+          <h2>Allowed MVP Behavior</h2>
+          <div class="check-grid positive">
+            <span>Predict single mandate risk</span>
+            <span>Run batch recurring-payment risk checks</span>
+            <span>Score due-payment obligations</span>
+            <span>Recommend safe bank, customer, and retry actions</span>
+            <span>Generate nudges and explanations</span>
+            <span>Create non-execution handoffs</span>
+            <span>Record auditable decision evidence</span>
+            <span>Measure outcomes and recovery analytics</span>
+          </div>
+        </section>
+
+        <section class="reference-section">
+          <h2>Explicitly Out Of Scope</h2>
+          <div class="boundary-grid reference-boundaries">
+            <span>EXECUTE_PAYMENT</span>
+            <span>INITIATE_DEBIT</span>
+            <span>REGISTER_MANDATE</span>
+            <span>MODIFY_MANDATE_DIRECTLY</span>
+            <span>COLLECT_UPI_PIN</span>
+            <span>STORE_PAYMENT_CREDENTIALS</span>
+            <span>POOL_FUNDS</span>
+            <span>SETTLE_PARTNER_FUNDS</span>
+            <span>ISSUE_WALLET_BALANCE</span>
+            <span>SCRAPE_BANK_ACCOUNT</span>
+          </div>
+        </section>
+
+        <section class="reference-section">
+          <h2>Ownership Of Regulated Actions</h2>
+          <p>
+            Payment execution, authorization, mandate registration, mandate modification, debit initiation, grievance
+            handling, and settlement must remain inside the regulated bank, PSP, TPAP, biller, or payment aggregator flow.
+          </p>
+        </section>
+      </article>
+
+      <aside class="reference-rail">
+        <section class="utility-card compact-card">
+          <h2>Related References</h2>
+          <a href="./api_reference.html">API specification</a>
+          <a href="./security.html">Security model</a>
+          <a href="./database_design.html">Database design</a>
+          <a href="./er_diagram.html">ER diagram</a>
+        </section>
+      </aside>
+    </main>
+  </body>
+</html>

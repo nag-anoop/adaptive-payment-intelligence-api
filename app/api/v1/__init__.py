@@ -1,0 +1,12 @@
+from .health import router as health_router
+from .tenants import router as tenant_router
+from .mandates import router as mandates_router
+from .recommendations import router as recommendations_router
+from .handoffs import router as handoffs_router
+from .audit import router as audit_router
+from .intelligence import router as intelligence_router
+from .metrics import router as metrics_router
+from .balances import router as balances_router
+from .docs_chat import router as docs_chat_router
+from .obligations import router as obligations_router
+from .analytics import router as analytics_router

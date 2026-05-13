@@ -1,0 +1,38 @@
+groups:
+  - name: apix-api
+    rules:
+      - alert: ApixApiDown
+        expr: up{job="apix-api"} == 0
+        for: 1m
+        labels:
+          severity: critical
+        annotations:
+          summary: APIX API metrics scrape is down
+          description: Prometheus cannot scrape the APIX API internal metrics endpoint.
+
+      - alert: ApixHighErrorRate
+        expr: sum(rate(apix_errors_total[5m])) > 0.1
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: APIX error rate is elevated
+          description: APIX is returning more than 0.1 errors per second over five minutes.
+
+      - alert: ApixAuthFailureSpike
+        expr: sum(rate(apix_auth_failures_total[5m])) > 0.05
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: APIX authentication failures are elevated
+          description: Authentication failure rate may indicate bad credentials or probing.
+
+      - alert: ApixRateLimitSpike
+        expr: sum(rate(apix_rate_limits_total[5m])) > 0.05
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: APIX rate-limit blocks are elevated
+          description: Partners are being throttled more frequently than expected.

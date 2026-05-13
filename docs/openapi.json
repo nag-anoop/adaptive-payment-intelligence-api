@@ -1,0 +1,3231 @@
+{
+  "components": {
+    "schemas": {
+      "Audience": {
+        "enum": [
+          "END_USER",
+          "BANK_OPS",
+          "COMPLIANCE",
+          "PARTNER_ADMIN"
+        ],
+        "title": "Audience",
+        "type": "string"
+      },
+      "AuditEventSchema": {
+        "properties": {
+          "audit_id": {
+            "title": "Audit Id",
+            "type": "string"
+          },
+          "created_at": {
+            "title": "Created At",
+            "type": "string"
+          },
+          "decision_id": {
+            "title": "Decision Id",
+            "type": "string"
+          },
+          "event_payload": {
+            "title": "Event Payload"
+          },
+          "event_type": {
+            "title": "Event Type",
+            "type": "string"
+          }
+        },
+        "required": [
+          "audit_id",
+          "decision_id",
+          "event_type",
+          "event_payload",
+          "created_at"
+        ],
+        "title": "AuditEventSchema",
+        "type": "object"
+      },
+      "BalanceSnapshotIngestRequest": {
+        "properties": {
+          "available_balance": {
+            "minimum": 0.0,
+            "title": "Available Balance",
+            "type": "number"
+          },
+          "consent_id": {
+            "maxLength": 128,
+            "minLength": 3,
+            "title": "Consent Id",
+            "type": "string"
+          },
+          "currency": {
+            "default": "INR",
+            "maxLength": 8,
+            "minLength": 3,
+            "title": "Currency",
+            "type": "string"
+          },
+          "freshness_seconds": {
+            "default": 900,
+            "maximum": 86400.0,
+            "minimum": 60.0,
+            "title": "Freshness Seconds",
+            "type": "integer"
+          },
+          "metadata": {
+            "anyOf": [
+              {
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Metadata"
+          },
+          "observed_at": {
+            "format": "date-time",
+            "title": "Observed At",
+            "type": "string"
+          },
+          "source": {
+            "default": "PARTNER_PROVIDED",
+            "maxLength": 64,
+            "title": "Source",
+            "type": "string"
+          },
+          "upcoming_outflows": {
+            "default": 0.0,
+            "minimum": 0.0,
+            "title": "Upcoming Outflows",
+            "type": "number"
+          },
+          "user_ref": {
+            "maxLength": 128,
+            "minLength": 3,
+            "title": "User Ref",
+            "type": "string"
+          }
+        },
+        "required": [
+          "user_ref",
+          "consent_id",
+          "available_balance",
+          "observed_at"
+        ],
+        "title": "BalanceSnapshotIngestRequest",
+        "type": "object"
+      },
+      "BalanceSnapshotResponse": {
+        "properties": {
+          "available_balance": {
+            "title": "Available Balance",
+            "type": "number"
+          },
+          "consent_id": {
+            "title": "Consent Id",
+            "type": "string"
+          },
+          "currency": {
+            "title": "Currency",
+            "type": "string"
+          },
+          "freshness_seconds": {
+            "title": "Freshness Seconds",
+            "type": "integer"
+          },
+          "observed_at": {
+            "title": "Observed At",
+            "type": "string"
+          },
+          "snapshot_id": {
+            "title": "Snapshot Id",
+            "type": "integer"
+          },
+          "source": {
+            "title": "Source",
+            "type": "string"
+          },
+          "trace_id": {
+            "title": "Trace Id",
+            "type": "string"
+          },
+          "upcoming_outflows": {
+            "title": "Upcoming Outflows",
+            "type": "number"
+          },
+          "user_ref": {
+            "title": "User Ref",
+            "type": "string"
+          }
+        },
+        "required": [
+          "snapshot_id",
+          "user_ref",
+          "consent_id",
+          "available_balance",
+          "upcoming_outflows",
+          "currency",
+          "observed_at",
+          "source",
+          "freshness_seconds",
+          "trace_id"
+        ],
+        "title": "BalanceSnapshotResponse",
+        "type": "object"
+      },
+      "BatchMandateItem": {
+        "properties": {
+          "amount": {
+            "exclusiveMinimum": 0.0,
+            "title": "Amount",
+            "type": "number"
+          },
+          "available_balance": {
+            "minimum": 0.0,
+            "title": "Available Balance",
+            "type": "number"
+          },
+          "consent_id": {
+            "maxLength": 128,
+            "minLength": 3,
+            "title": "Consent Id",
+            "type": "string"
+          },
+          "consent_status": {
+            "$ref": "#/components/schemas/ConsentStatus"
+          },
+          "currency": {
+            "default": "INR",
+            "maxLength": 8,
+            "minLength": 3,
+            "title": "Currency",
+            "type": "string"
+          },
+          "decision_id": {
+            "maxLength": 128,
+            "minLength": 3,
+            "title": "Decision Id",
+            "type": "string"
+          },
+          "due_date": {
+            "format": "date",
+            "title": "Due Date",
+            "type": "string"
+          },
+          "mandate_ref": {
+            "maxLength": 128,
+            "minLength": 3,
+            "title": "Mandate Ref",
+            "type": "string"
+          },
+          "payment_category": {
+            "$ref": "#/components/schemas/PaymentCategory"
+          },
+          "upcoming_outflows": {
+            "default": 0.0,
+            "minimum": 0.0,
+            "title": "Upcoming Outflows",
+            "type": "number"
+          },
+          "user_ref": {
+            "maxLength": 128,
+            "minLength": 3,
+            "title": "User Ref",
+            "type": "string"
+          }
+        },
+        "required": [
+          "decision_id",
+          "mandate_ref",
+          "user_ref",
+          "amount",
+          "due_date",
+          "payment_category",
+          "available_balance",
+          "consent_id",
+          "consent_status"
+        ],
+        "title": "BatchMandateItem",
+        "type": "object"
+      },
+      "BatchRiskRequest": {
+        "properties": {
+          "mandates": {
+            "items": {
+              "$ref": "#/components/schemas/BatchMandateItem"
+            },
+            "maxItems": 100,
+            "minItems": 1,
+            "title": "Mandates",
+            "type": "array"
+          }
+        },
+        "required": [
+          "mandates"
+        ],
+        "title": "BatchRiskRequest",
+        "type": "object"
+      },
+      "BatchRiskResponse": {
+        "properties": {
+          "count": {
+            "title": "Count",
+            "type": "integer"
+          },
+          "decisions": {
+            "items": {
+              "type": "object"
+            },
+            "title": "Decisions",
+            "type": "array"
+          },
+          "high_risk_count": {
+            "title": "High Risk Count",
+            "type": "integer"
+          },
+          "trace_id": {
+            "title": "Trace Id",
+            "type": "string"
+          },
+          "value_at_risk": {
+            "title": "Value At Risk",
+            "type": "number"
+          }
+        },
+        "required": [
+          "count",
+          "high_risk_count",
+          "value_at_risk",
+          "decisions",
+          "trace_id"
+        ],
+        "title": "BatchRiskResponse",
+        "type": "object"
+      },
+      "Channel": {
+        "enum": [
+          "API_ONLY",
+          "IN_APP",
+          "PUSH",
+          "SMS",
+          "EMAIL",
+          "DASHBOARD",
+          "CHAT_COPILOT"
+        ],
+        "title": "Channel",
+        "type": "string"
+      },
+      "ConsentStatus": {
+        "enum": [
+          "ACTIVE",
+          "EXPIRED",
+          "REVOKED",
+          "NOT_REQUIRED_FOR_PARTNER_OPERATIONAL_DATA"
+        ],
+        "title": "ConsentStatus",
+        "type": "string"
+      },
+      "CopilotQueryRequest": {
+        "properties": {
+          "query": {
+            "maxLength": 1000,
+            "minLength": 3,
+            "title": "Query",
+            "type": "string"
+          }
+        },
+        "required": [
+          "query"
+        ],
+        "title": "CopilotQueryRequest",
+        "type": "object"
+      },
+      "CopilotQueryResponse": {
+        "properties": {
+          "answer": {
+            "title": "Answer",
+            "type": "string"
+          },
+          "execution_boundary": {
+            "title": "Execution Boundary",
+            "type": "string"
+          },
+          "requires_user_authorization": {
+            "title": "Requires User Authorization",
+            "type": "boolean"
+          },
+          "sources": {
+            "title": "Sources",
+            "type": "object"
+          },
+          "trace_id": {
+            "title": "Trace Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "answer",
+          "sources",
+          "execution_boundary",
+          "requires_user_authorization",
+          "trace_id"
+        ],
+        "title": "CopilotQueryResponse",
+        "type": "object"
+      },
+      "DecisionAuditResponse": {
+        "properties": {
+          "audit_trail": {
+            "items": {
+              "$ref": "#/components/schemas/AuditEventSchema"
+            },
+            "title": "Audit Trail",
+            "type": "array"
+          },
+          "decision_id": {
+            "title": "Decision Id",
+            "type": "string"
+          },
+          "partner_id": {
+            "title": "Partner Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "partner_id",
+          "decision_id",
+          "audit_trail"
+        ],
+        "title": "DecisionAuditResponse",
+        "type": "object"
+      },
+      "DocsChatRequest": {
+        "properties": {
+          "question": {
+            "maxLength": 1200,
+            "minLength": 2,
+            "title": "Question",
+            "type": "string"
+          }
+        },
+        "required": [
+          "question"
+        ],
+        "title": "DocsChatRequest",
+        "type": "object"
+      },
+      "DocsChatResponse": {
+        "properties": {
+          "answer": {
+            "title": "Answer",
+            "type": "string"
+          },
+          "mode": {
+            "title": "Mode",
+            "type": "string"
+          },
+          "provider": {
+            "title": "Provider",
+            "type": "string"
+          },
+          "sources": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Sources",
+            "type": "array"
+          },
+          "trace_id": {
+            "title": "Trace Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "answer",
+          "sources",
+          "provider",
+          "mode",
+          "trace_id"
+        ],
+        "title": "DocsChatResponse",
+        "type": "object"
+      },
+      "ExplanationRequest": {
+        "properties": {
+          "audience": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/Audience"
+              }
+            ],
+            "default": "END_USER"
+          },
+          "decision_id": {
+            "maxLength": 128,
+            "minLength": 3,
+            "title": "Decision Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "decision_id"
+        ],
+        "title": "ExplanationRequest",
+        "type": "object"
+      },
+      "ExplanationResponse": {
+        "properties": {
+          "audience": {
+            "title": "Audience",
+            "type": "string"
+          },
+          "decision_id": {
+            "title": "Decision Id",
+            "type": "string"
+          },
+          "execution_boundary": {
+            "title": "Execution Boundary",
+            "type": "string"
+          },
+          "explanation": {
+            "title": "Explanation",
+            "type": "string"
+          },
+          "reason_codes": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Reason Codes",
+            "type": "array"
+          },
+          "requires_user_authorization": {
+            "title": "Requires User Authorization",
+            "type": "boolean"
+          },
+          "risk_level": {
+            "title": "Risk Level",
+            "type": "string"
+          },
+          "risk_score": {
+            "title": "Risk Score",
+            "type": "number"
+          },
+          "trace_id": {
+            "title": "Trace Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "decision_id",
+          "risk_score",
+          "risk_level",
+          "reason_codes",
+          "execution_boundary",
+          "requires_user_authorization",
+          "audience",
+          "explanation",
+          "trace_id"
+        ],
+        "title": "ExplanationResponse",
+        "type": "object"
+      },
+      "HTTPValidationError": {
+        "properties": {
+          "detail": {
+            "items": {
+              "$ref": "#/components/schemas/ValidationError"
+            },
+            "title": "Detail",
+            "type": "array"
+          }
+        },
+        "title": "HTTPValidationError",
+        "type": "object"
+      },
+      "HandoffRequest": {
+        "properties": {
+          "decision_id": {
+            "maxLength": 128,
+            "minLength": 3,
+            "title": "Decision Id",
+            "type": "string"
+          },
+          "handoff_payload": {
+            "title": "Handoff Payload",
+            "type": "object"
+          }
+        },
+        "required": [
+          "decision_id",
+          "handoff_payload"
+        ],
+        "title": "HandoffRequest",
+        "type": "object"
+      },
+      "HandoffResponse": {
+        "properties": {
+          "decision_id": {
+            "title": "Decision Id",
+            "type": "string"
+          },
+          "handoff_id": {
+            "title": "Handoff Id",
+            "type": "string"
+          },
+          "status": {
+            "title": "Status",
+            "type": "string"
+          },
+          "trace_id": {
+            "title": "Trace Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "handoff_id",
+          "decision_id",
+          "status",
+          "trace_id"
+        ],
+        "title": "HandoffResponse",
+        "type": "object"
+      },
+      "MandateRiskRequest": {
+        "properties": {
+          "amount": {
+            "exclusiveMinimum": 0.0,
+            "title": "Amount",
+            "type": "number"
+          },
+          "available_balance": {
+            "anyOf": [
+              {
+                "minimum": 0.0,
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Available Balance"
+          },
+          "consent_id": {
+            "maxLength": 128,
+            "minLength": 3,
+            "title": "Consent Id",
+            "type": "string"
+          },
+          "consent_status": {
+            "$ref": "#/components/schemas/ConsentStatus"
+          },
+          "currency": {
+            "maxLength": 8,
+            "minLength": 3,
+            "title": "Currency",
+            "type": "string"
+          },
+          "decision_id": {
+            "maxLength": 128,
+            "minLength": 3,
+            "title": "Decision Id",
+            "type": "string"
+          },
+          "due_date": {
+            "format": "date",
+            "title": "Due Date",
+            "type": "string"
+          },
+          "mandate_ref": {
+            "maxLength": 128,
+            "minLength": 3,
+            "title": "Mandate Ref",
+            "type": "string"
+          },
+          "metadata": {
+            "anyOf": [
+              {
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Metadata"
+          },
+          "payment_category": {
+            "$ref": "#/components/schemas/PaymentCategory"
+          },
+          "upcoming_outflows": {
+            "anyOf": [
+              {
+                "minimum": 0.0,
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Upcoming Outflows"
+          },
+          "user_ref": {
+            "maxLength": 128,
+            "minLength": 3,
+            "title": "User Ref",
+            "type": "string"
+          }
+        },
+        "required": [
+          "decision_id",
+          "mandate_ref",
+          "user_ref",
+          "amount",
+          "currency",
+          "due_date",
+          "payment_category",
+          "consent_id",
+          "consent_status"
+        ],
+        "title": "MandateRiskRequest",
+        "type": "object"
+      },
+      "MandateRiskResponse": {
+        "properties": {
+          "audit_id": {
+            "title": "Audit Id",
+            "type": "string"
+          },
+          "decision_id": {
+            "title": "Decision Id",
+            "type": "string"
+          },
+          "execution_boundary": {
+            "title": "Execution Boundary",
+            "type": "string"
+          },
+          "reason_codes": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Reason Codes",
+            "type": "array"
+          },
+          "recommendation": {
+            "title": "Recommendation",
+            "type": "string"
+          },
+          "requires_user_authorization": {
+            "title": "Requires User Authorization",
+            "type": "boolean"
+          },
+          "risk_driver_breakdown": {
+            "title": "Risk Driver Breakdown",
+            "type": "object"
+          },
+          "risk_level": {
+            "title": "Risk Level",
+            "type": "string"
+          },
+          "risk_score": {
+            "title": "Risk Score",
+            "type": "number"
+          },
+          "rule_version": {
+            "title": "Rule Version",
+            "type": "string"
+          },
+          "trace_id": {
+            "title": "Trace Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "decision_id",
+          "risk_score",
+          "risk_level",
+          "reason_codes",
+          "recommendation",
+          "execution_boundary",
+          "requires_user_authorization",
+          "audit_id",
+          "trace_id",
+          "risk_driver_breakdown",
+          "rule_version"
+        ],
+        "title": "MandateRiskResponse",
+        "type": "object"
+      },
+      "MandateStatus": {
+        "enum": [
+          "ACTIVE",
+          "PAUSED",
+          "EXPIRED",
+          "REVOKED",
+          "LIMIT_EXCEEDED",
+          "NOT_APPLICABLE"
+        ],
+        "title": "MandateStatus",
+        "type": "string"
+      },
+      "NudgeEventRecordRequest": {
+        "properties": {
+          "channel": {
+            "$ref": "#/components/schemas/Channel"
+          },
+          "decision_id": {
+            "maxLength": 128,
+            "minLength": 3,
+            "title": "Decision Id",
+            "type": "string"
+          },
+          "event_id": {
+            "maxLength": 128,
+            "minLength": 3,
+            "title": "Event Id",
+            "type": "string"
+          },
+          "event_type": {
+            "$ref": "#/components/schemas/NudgeEventType"
+          },
+          "metadata": {
+            "anyOf": [
+              {
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Metadata"
+          },
+          "nudge_id": {
+            "anyOf": [
+              {
+                "maxLength": 128,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Nudge Id"
+          },
+          "obligation_id": {
+            "anyOf": [
+              {
+                "maxLength": 128,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Obligation Id"
+          },
+          "occurred_at": {
+            "format": "date-time",
+            "title": "Occurred At",
+            "type": "string"
+          }
+        },
+        "required": [
+          "event_id",
+          "decision_id",
+          "event_type",
+          "channel",
+          "occurred_at"
+        ],
+        "title": "NudgeEventRecordRequest",
+        "type": "object"
+      },
+      "NudgeEventRecordResponse": {
+        "properties": {
+          "decision_id": {
+            "title": "Decision Id",
+            "type": "string"
+          },
+          "event_id": {
+            "title": "Event Id",
+            "type": "string"
+          },
+          "event_type": {
+            "title": "Event Type",
+            "type": "string"
+          },
+          "trace_id": {
+            "title": "Trace Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "event_id",
+          "decision_id",
+          "event_type",
+          "trace_id"
+        ],
+        "title": "NudgeEventRecordResponse",
+        "type": "object"
+      },
+      "NudgeEventType": {
+        "enum": [
+          "GENERATED",
+          "SENT",
+          "OPENED",
+          "ACTED_UPON"
+        ],
+        "title": "NudgeEventType",
+        "type": "string"
+      },
+      "NudgeGenerateRequest": {
+        "properties": {
+          "amount": {
+            "anyOf": [
+              {
+                "exclusiveMinimum": 0.0,
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Amount"
+          },
+          "audience": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/Audience"
+              }
+            ],
+            "default": "END_USER"
+          },
+          "channel": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/Channel"
+              }
+            ],
+            "default": "IN_APP"
+          },
+          "decision_id": {
+            "maxLength": 128,
+            "minLength": 3,
+            "title": "Decision Id",
+            "type": "string"
+          },
+          "partner_name": {
+            "anyOf": [
+              {
+                "maxLength": 128,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Partner Name"
+          },
+          "risk_level": {
+            "$ref": "#/components/schemas/RiskLevel"
+          }
+        },
+        "required": [
+          "decision_id",
+          "risk_level"
+        ],
+        "title": "NudgeGenerateRequest",
+        "type": "object"
+      },
+      "NudgeGenerateResponse": {
+        "properties": {
+          "audience": {
+            "title": "Audience",
+            "type": "string"
+          },
+          "channel": {
+            "title": "Channel",
+            "type": "string"
+          },
+          "decision_id": {
+            "title": "Decision Id",
+            "type": "string"
+          },
+          "execution_boundary": {
+            "title": "Execution Boundary",
+            "type": "string"
+          },
+          "message": {
+            "title": "Message",
+            "type": "string"
+          },
+          "nudge_id": {
+            "title": "Nudge Id",
+            "type": "string"
+          },
+          "requires_user_authorization": {
+            "title": "Requires User Authorization",
+            "type": "boolean"
+          },
+          "trace_id": {
+            "title": "Trace Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "nudge_id",
+          "decision_id",
+          "audience",
+          "channel",
+          "message",
+          "execution_boundary",
+          "requires_user_authorization",
+          "trace_id"
+        ],
+        "title": "NudgeGenerateResponse",
+        "type": "object"
+      },
+      "ObligationType": {
+        "enum": [
+          "RECURRING_MANDATE",
+          "LOAN_EMI",
+          "INSURANCE_PREMIUM",
+          "SUBSCRIPTION_RENEWAL",
+          "INVOICE_COLLECTION",
+          "CREDIT_CARD_DUE",
+          "UTILITY_BILL",
+          "RENT_PAYMENT",
+          "EDUCATION_FEE",
+          "OTHER"
+        ],
+        "title": "ObligationType",
+        "type": "string"
+      },
+      "PartnerType": {
+        "enum": [
+          "BANK",
+          "PSP_BANK",
+          "TPAP",
+          "UPI_APP",
+          "BILLER",
+          "PAYMENT_AGGREGATOR",
+          "PAYMENT_GATEWAY",
+          "SUBSCRIPTION_PLATFORM"
+        ],
+        "title": "PartnerType",
+        "type": "string"
+      },
+      "PaymentAttemptRecordRequest": {
+        "properties": {
+          "amount": {
+            "exclusiveMinimum": 0.0,
+            "title": "Amount",
+            "type": "number"
+          },
+          "attempt_id": {
+            "maxLength": 128,
+            "minLength": 3,
+            "title": "Attempt Id",
+            "type": "string"
+          },
+          "attempted_at": {
+            "format": "date-time",
+            "title": "Attempted At",
+            "type": "string"
+          },
+          "currency": {
+            "default": "INR",
+            "maxLength": 8,
+            "minLength": 3,
+            "title": "Currency",
+            "type": "string"
+          },
+          "decision_id": {
+            "anyOf": [
+              {
+                "maxLength": 128,
+                "minLength": 3,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Decision Id"
+          },
+          "failure_reason": {
+            "anyOf": [
+              {
+                "maxLength": 128,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Failure Reason"
+          },
+          "metadata": {
+            "anyOf": [
+              {
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Metadata"
+          },
+          "obligation_id": {
+            "maxLength": 128,
+            "minLength": 3,
+            "title": "Obligation Id",
+            "type": "string"
+          },
+          "status": {
+            "$ref": "#/components/schemas/PaymentOutcomeStatus"
+          }
+        },
+        "required": [
+          "attempt_id",
+          "obligation_id",
+          "attempted_at",
+          "amount",
+          "status"
+        ],
+        "title": "PaymentAttemptRecordRequest",
+        "type": "object"
+      },
+      "PaymentAttemptRecordResponse": {
+        "properties": {
+          "attempt_id": {
+            "title": "Attempt Id",
+            "type": "string"
+          },
+          "obligation_id": {
+            "title": "Obligation Id",
+            "type": "string"
+          },
+          "status": {
+            "title": "Status",
+            "type": "string"
+          },
+          "trace_id": {
+            "title": "Trace Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "attempt_id",
+          "obligation_id",
+          "status",
+          "trace_id"
+        ],
+        "title": "PaymentAttemptRecordResponse",
+        "type": "object"
+      },
+      "PaymentCategory": {
+        "enum": [
+          "INSURANCE",
+          "CREDIT_CARD_BILL",
+          "UTILITY",
+          "OTT_SUBSCRIPTION",
+          "LOAN_EMI",
+          "SIP",
+          "MUTUAL_FUND",
+          "EDUCATION_FEE",
+          "RENT",
+          "TELECOM",
+          "OTHER"
+        ],
+        "title": "PaymentCategory",
+        "type": "string"
+      },
+      "PaymentObligationRiskRequest": {
+        "properties": {
+          "amount": {
+            "exclusiveMinimum": 0.0,
+            "title": "Amount",
+            "type": "number"
+          },
+          "available_balance": {
+            "anyOf": [
+              {
+                "minimum": 0.0,
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Available Balance"
+          },
+          "consent_id": {
+            "maxLength": 128,
+            "minLength": 3,
+            "title": "Consent Id",
+            "type": "string"
+          },
+          "consent_status": {
+            "$ref": "#/components/schemas/ConsentStatus"
+          },
+          "currency": {
+            "default": "INR",
+            "maxLength": 8,
+            "minLength": 3,
+            "title": "Currency",
+            "type": "string"
+          },
+          "decision_id": {
+            "maxLength": 128,
+            "minLength": 3,
+            "title": "Decision Id",
+            "type": "string"
+          },
+          "due_date": {
+            "format": "date",
+            "title": "Due Date",
+            "type": "string"
+          },
+          "expected_inflows": {
+            "items": {
+              "type": "object"
+            },
+            "title": "Expected Inflows",
+            "type": "array"
+          },
+          "expected_outflows": {
+            "items": {
+              "type": "object"
+            },
+            "title": "Expected Outflows",
+            "type": "array"
+          },
+          "historical_features": {
+            "anyOf": [
+              {
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Historical Features"
+          },
+          "mandate_status": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/MandateStatus"
+              }
+            ],
+            "default": "NOT_APPLICABLE"
+          },
+          "metadata": {
+            "anyOf": [
+              {
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Metadata"
+          },
+          "obligation_id": {
+            "maxLength": 128,
+            "minLength": 3,
+            "title": "Obligation Id",
+            "type": "string"
+          },
+          "obligation_type": {
+            "$ref": "#/components/schemas/ObligationType"
+          },
+          "payment_category": {
+            "$ref": "#/components/schemas/PaymentCategory"
+          },
+          "upcoming_outflows": {
+            "anyOf": [
+              {
+                "minimum": 0.0,
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Upcoming Outflows"
+          },
+          "user_ref": {
+            "maxLength": 128,
+            "minLength": 3,
+            "title": "User Ref",
+            "type": "string"
+          }
+        },
+        "required": [
+          "decision_id",
+          "obligation_id",
+          "obligation_type",
+          "user_ref",
+          "amount",
+          "due_date",
+          "payment_category",
+          "consent_id",
+          "consent_status"
+        ],
+        "title": "PaymentObligationRiskRequest",
+        "type": "object"
+      },
+      "PaymentObligationRiskResponse": {
+        "properties": {
+          "audit_id": {
+            "title": "Audit Id",
+            "type": "string"
+          },
+          "confidence_score": {
+            "title": "Confidence Score",
+            "type": "number"
+          },
+          "decision_id": {
+            "title": "Decision Id",
+            "type": "string"
+          },
+          "execution_boundary": {
+            "title": "Execution Boundary",
+            "type": "string"
+          },
+          "obligation_id": {
+            "title": "Obligation Id",
+            "type": "string"
+          },
+          "obligation_type": {
+            "title": "Obligation Type",
+            "type": "string"
+          },
+          "reason_codes": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Reason Codes",
+            "type": "array"
+          },
+          "recommendation": {
+            "title": "Recommendation",
+            "type": "string"
+          },
+          "requires_user_authorization": {
+            "title": "Requires User Authorization",
+            "type": "boolean"
+          },
+          "risk_driver_breakdown": {
+            "title": "Risk Driver Breakdown",
+            "type": "object"
+          },
+          "risk_level": {
+            "title": "Risk Level",
+            "type": "string"
+          },
+          "risk_score": {
+            "title": "Risk Score",
+            "type": "number"
+          },
+          "rule_version": {
+            "title": "Rule Version",
+            "type": "string"
+          },
+          "trace_id": {
+            "title": "Trace Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "decision_id",
+          "obligation_id",
+          "obligation_type",
+          "risk_score",
+          "risk_level",
+          "confidence_score",
+          "reason_codes",
+          "recommendation",
+          "execution_boundary",
+          "requires_user_authorization",
+          "audit_id",
+          "trace_id",
+          "risk_driver_breakdown",
+          "rule_version"
+        ],
+        "title": "PaymentObligationRiskResponse",
+        "type": "object"
+      },
+      "PaymentOutcomeStatus": {
+        "enum": [
+          "SUCCEEDED",
+          "FAILED",
+          "PENDING"
+        ],
+        "title": "PaymentOutcomeStatus",
+        "type": "string"
+      },
+      "ReasonCodePerformanceResponse": {
+        "properties": {
+          "reason_codes": {
+            "items": {
+              "type": "object"
+            },
+            "title": "Reason Codes",
+            "type": "array"
+          }
+        },
+        "required": [
+          "reason_codes"
+        ],
+        "title": "ReasonCodePerformanceResponse",
+        "type": "object"
+      },
+      "RecommendationRequest": {
+        "properties": {
+          "amount": {
+            "exclusiveMinimum": 0.0,
+            "title": "Amount",
+            "type": "number"
+          },
+          "currency": {
+            "maxLength": 8,
+            "minLength": 3,
+            "title": "Currency",
+            "type": "string"
+          },
+          "decision_id": {
+            "maxLength": 128,
+            "minLength": 3,
+            "title": "Decision Id",
+            "type": "string"
+          },
+          "mandate_ref": {
+            "maxLength": 128,
+            "minLength": 3,
+            "title": "Mandate Ref",
+            "type": "string"
+          },
+          "metadata": {
+            "anyOf": [
+              {
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Metadata"
+          },
+          "payment_category": {
+            "$ref": "#/components/schemas/PaymentCategory"
+          },
+          "user_ref": {
+            "maxLength": 128,
+            "minLength": 3,
+            "title": "User Ref",
+            "type": "string"
+          }
+        },
+        "required": [
+          "decision_id",
+          "payment_category",
+          "amount",
+          "currency",
+          "mandate_ref",
+          "user_ref"
+        ],
+        "title": "RecommendationRequest",
+        "type": "object"
+      },
+      "RecommendationResponse": {
+        "properties": {
+          "allowed_actions": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Allowed Actions",
+            "type": "array"
+          },
+          "decision_id": {
+            "title": "Decision Id",
+            "type": "string"
+          },
+          "execution_boundary": {
+            "title": "Execution Boundary",
+            "type": "string"
+          },
+          "recommendation": {
+            "title": "Recommendation",
+            "type": "string"
+          },
+          "requires_user_authorization": {
+            "title": "Requires User Authorization",
+            "type": "boolean"
+          },
+          "trace_id": {
+            "title": "Trace Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "decision_id",
+          "recommendation",
+          "allowed_actions",
+          "execution_boundary",
+          "requires_user_authorization",
+          "trace_id"
+        ],
+        "title": "RecommendationResponse",
+        "type": "object"
+      },
+      "RecoveryUpliftResponse": {
+        "properties": {
+          "estimated_uplift": {
+            "title": "Estimated Uplift",
+            "type": "number"
+          },
+          "non_nudged_attempts": {
+            "title": "Non Nudged Attempts",
+            "type": "integer"
+          },
+          "non_nudged_success_rate": {
+            "title": "Non Nudged Success Rate",
+            "type": "number"
+          },
+          "nudged_attempts": {
+            "title": "Nudged Attempts",
+            "type": "integer"
+          },
+          "nudged_success_rate": {
+            "title": "Nudged Success Rate",
+            "type": "number"
+          },
+          "total_attempts": {
+            "title": "Total Attempts",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "total_attempts",
+          "nudged_attempts",
+          "non_nudged_attempts",
+          "nudged_success_rate",
+          "non_nudged_success_rate",
+          "estimated_uplift"
+        ],
+        "title": "RecoveryUpliftResponse",
+        "type": "object"
+      },
+      "RetryOptimizeRequest": {
+        "properties": {
+          "amount": {
+            "exclusiveMinimum": 0.0,
+            "title": "Amount",
+            "type": "number"
+          },
+          "decision_id": {
+            "maxLength": 128,
+            "minLength": 3,
+            "title": "Decision Id",
+            "type": "string"
+          },
+          "metadata": {
+            "anyOf": [
+              {
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Metadata"
+          },
+          "risk_level": {
+            "$ref": "#/components/schemas/RiskLevel"
+          }
+        },
+        "required": [
+          "decision_id",
+          "risk_level",
+          "amount"
+        ],
+        "title": "RetryOptimizeRequest",
+        "type": "object"
+      },
+      "RetryOptimizeResponse": {
+        "properties": {
+          "decision_id": {
+            "title": "Decision Id",
+            "type": "string"
+          },
+          "execution_boundary": {
+            "title": "Execution Boundary",
+            "type": "string"
+          },
+          "expected_recovery_uplift": {
+            "title": "Expected Recovery Uplift",
+            "type": "number"
+          },
+          "reason_codes": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Reason Codes",
+            "type": "array"
+          },
+          "recommended_action": {
+            "title": "Recommended Action",
+            "type": "string"
+          },
+          "requires_user_authorization": {
+            "title": "Requires User Authorization",
+            "type": "boolean"
+          },
+          "retry_after": {
+            "title": "Retry After",
+            "type": "string"
+          },
+          "retry_before": {
+            "title": "Retry Before",
+            "type": "string"
+          },
+          "trace_id": {
+            "title": "Trace Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "decision_id",
+          "recommended_action",
+          "retry_after",
+          "retry_before",
+          "reason_codes",
+          "expected_recovery_uplift",
+          "execution_boundary",
+          "requires_user_authorization",
+          "trace_id"
+        ],
+        "title": "RetryOptimizeResponse",
+        "type": "object"
+      },
+      "RiskDecisionSummary": {
+        "properties": {
+          "created_at": {
+            "title": "Created At",
+            "type": "string"
+          },
+          "decision_id": {
+            "title": "Decision Id",
+            "type": "string"
+          },
+          "execution_boundary": {
+            "title": "Execution Boundary",
+            "type": "string"
+          },
+          "mandate_ref": {
+            "title": "Mandate Ref",
+            "type": "string"
+          },
+          "reason_codes": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Reason Codes",
+            "type": "array"
+          },
+          "recommendation": {
+            "title": "Recommendation",
+            "type": "string"
+          },
+          "risk_driver_breakdown": {
+            "anyOf": [
+              {
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Risk Driver Breakdown"
+          },
+          "risk_level": {
+            "title": "Risk Level",
+            "type": "string"
+          },
+          "risk_score": {
+            "title": "Risk Score",
+            "type": "number"
+          },
+          "rule_version": {
+            "title": "Rule Version",
+            "type": "string"
+          },
+          "trace_id": {
+            "title": "Trace Id",
+            "type": "string"
+          },
+          "user_ref": {
+            "title": "User Ref",
+            "type": "string"
+          }
+        },
+        "required": [
+          "decision_id",
+          "mandate_ref",
+          "user_ref",
+          "risk_score",
+          "risk_level",
+          "reason_codes",
+          "recommendation",
+          "execution_boundary",
+          "trace_id",
+          "rule_version",
+          "created_at"
+        ],
+        "title": "RiskDecisionSummary",
+        "type": "object"
+      },
+      "RiskLevel": {
+        "enum": [
+          "LOW",
+          "MEDIUM",
+          "HIGH",
+          "CRITICAL"
+        ],
+        "title": "RiskLevel",
+        "type": "string"
+      },
+      "TenantCreateRequest": {
+        "properties": {
+          "api_key": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Api Key"
+          },
+          "branding": {
+            "anyOf": [
+              {
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Branding"
+          },
+          "name": {
+            "maxLength": 128,
+            "minLength": 3,
+            "title": "Name",
+            "type": "string"
+          },
+          "partner_id": {
+            "maxLength": 64,
+            "minLength": 3,
+            "title": "Partner Id",
+            "type": "string"
+          },
+          "partner_type": {
+            "$ref": "#/components/schemas/PartnerType"
+          },
+          "policy": {
+            "anyOf": [
+              {
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Policy"
+          },
+          "rate_limit_per_minute": {
+            "default": 120,
+            "maximum": 10000.0,
+            "minimum": 1.0,
+            "title": "Rate Limit Per Minute",
+            "type": "integer"
+          },
+          "scopes": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Scopes"
+          }
+        },
+        "required": [
+          "partner_id",
+          "name",
+          "partner_type"
+        ],
+        "title": "TenantCreateRequest",
+        "type": "object"
+      },
+      "TenantResponse": {
+        "properties": {
+          "branding": {
+            "anyOf": [
+              {
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Branding"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "partner_id": {
+            "title": "Partner Id",
+            "type": "string"
+          },
+          "partner_type": {
+            "$ref": "#/components/schemas/PartnerType"
+          },
+          "policy": {
+            "anyOf": [
+              {
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Policy"
+          },
+          "status": {
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "partner_id",
+          "name",
+          "partner_type",
+          "status"
+        ],
+        "title": "TenantResponse",
+        "type": "object"
+      },
+      "ValidationError": {
+        "properties": {
+          "loc": {
+            "items": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "integer"
+                }
+              ]
+            },
+            "title": "Location",
+            "type": "array"
+          },
+          "msg": {
+            "title": "Message",
+            "type": "string"
+          },
+          "type": {
+            "title": "Error Type",
+            "type": "string"
+          }
+        },
+        "required": [
+          "loc",
+          "msg",
+          "type"
+        ],
+        "title": "ValidationError",
+        "type": "object"
+      }
+    }
+  },
+  "info": {
+    "title": "Adaptive Payment Intelligence API",
+    "version": "0.1.0"
+  },
+  "openapi": "3.1.0",
+  "paths": {
+    "/api/v1/analytics/reason-code-performance": {
+      "get": {
+        "operationId": "get_reason_code_performance_api_v1_analytics_reason_code_performance_get",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "X-API-Key",
+            "required": true,
+            "schema": {
+              "title": "X-Api-Key",
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-Partner-Id",
+            "required": true,
+            "schema": {
+              "title": "X-Partner-Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReasonCodePerformanceResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Get Reason Code Performance",
+        "tags": [
+          "analytics"
+        ]
+      }
+    },
+    "/api/v1/analytics/recovery-uplift": {
+      "get": {
+        "operationId": "get_recovery_uplift_api_v1_analytics_recovery_uplift_get",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "X-API-Key",
+            "required": true,
+            "schema": {
+              "title": "X-Api-Key",
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-Partner-Id",
+            "required": true,
+            "schema": {
+              "title": "X-Partner-Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RecoveryUpliftResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Get Recovery Uplift",
+        "tags": [
+          "analytics"
+        ]
+      }
+    },
+    "/api/v1/audit/decisions/{decision_id}": {
+      "get": {
+        "operationId": "get_decision_audit_api_v1_audit_decisions__decision_id__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "decision_id",
+            "required": true,
+            "schema": {
+              "title": "Decision Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-API-Key",
+            "required": true,
+            "schema": {
+              "title": "X-Api-Key",
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-Partner-Id",
+            "required": true,
+            "schema": {
+              "title": "X-Partner-Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DecisionAuditResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Get Decision Audit",
+        "tags": [
+          "audit"
+        ]
+      }
+    },
+    "/api/v1/balances/snapshots": {
+      "post": {
+        "operationId": "ingest_balance_snapshot_api_v1_balances_snapshots_post",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "X-API-Key",
+            "required": true,
+            "schema": {
+              "title": "X-Api-Key",
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-Partner-Id",
+            "required": true,
+            "schema": {
+              "title": "X-Partner-Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-Idempotency-Key",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Idempotency-Key"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/BalanceSnapshotIngestRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BalanceSnapshotResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Ingest Balance Snapshot",
+        "tags": [
+          "balances"
+        ]
+      }
+    },
+    "/api/v1/copilot/query": {
+      "post": {
+        "operationId": "query_copilot_api_v1_copilot_query_post",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "X-API-Key",
+            "required": true,
+            "schema": {
+              "title": "X-Api-Key",
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-Partner-Id",
+            "required": true,
+            "schema": {
+              "title": "X-Partner-Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-Idempotency-Key",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Idempotency-Key"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CopilotQueryRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CopilotQueryResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Query Copilot",
+        "tags": [
+          "copilot"
+        ]
+      }
+    },
+    "/api/v1/docs-chat/query": {
+      "post": {
+        "operationId": "query_docs_chat_api_v1_docs_chat_query_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DocsChatRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DocsChatResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Query Docs Chat",
+        "tags": [
+          "docs-chat"
+        ]
+      }
+    },
+    "/api/v1/explanations": {
+      "post": {
+        "operationId": "explain_decision_api_v1_explanations_post",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "X-API-Key",
+            "required": true,
+            "schema": {
+              "title": "X-Api-Key",
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-Partner-Id",
+            "required": true,
+            "schema": {
+              "title": "X-Partner-Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-Idempotency-Key",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Idempotency-Key"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ExplanationRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ExplanationResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Explain Decision",
+        "tags": [
+          "intelligence"
+        ]
+      }
+    },
+    "/api/v1/handoffs": {
+      "post": {
+        "operationId": "create_partner_handoff_api_v1_handoffs_post",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "X-API-Key",
+            "required": true,
+            "schema": {
+              "title": "X-Api-Key",
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-Partner-Id",
+            "required": true,
+            "schema": {
+              "title": "X-Partner-Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-Idempotency-Key",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Idempotency-Key"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/HandoffRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HandoffResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Create Partner Handoff",
+        "tags": [
+          "handoffs"
+        ]
+      }
+    },
+    "/api/v1/health": {
+      "get": {
+        "operationId": "health_check_api_v1_health_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "title": "Response Health Check Api V1 Health Get",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Health Check",
+        "tags": [
+          "health"
+        ]
+      }
+    },
+    "/api/v1/mandates/batch-risk": {
+      "post": {
+        "operationId": "score_batch_mandate_risk_api_v1_mandates_batch_risk_post",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "X-API-Key",
+            "required": true,
+            "schema": {
+              "title": "X-Api-Key",
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-Partner-Id",
+            "required": true,
+            "schema": {
+              "title": "X-Partner-Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-Idempotency-Key",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Idempotency-Key"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/BatchRiskRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BatchRiskResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Score Batch Mandate Risk",
+        "tags": [
+          "mandates"
+        ]
+      }
+    },
+    "/api/v1/mandates/risk": {
+      "post": {
+        "operationId": "score_single_mandate_risk_api_v1_mandates_risk_post",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "X-API-Key",
+            "required": true,
+            "schema": {
+              "title": "X-Api-Key",
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-Partner-Id",
+            "required": true,
+            "schema": {
+              "title": "X-Partner-Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-Idempotency-Key",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Idempotency-Key"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MandateRiskRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MandateRiskResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Score Single Mandate Risk",
+        "tags": [
+          "mandates"
+        ]
+      }
+    },
+    "/api/v1/mandates/risk-decisions": {
+      "get": {
+        "operationId": "list_recent_risk_decisions_api_v1_mandates_risk_decisions_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 25,
+              "title": "Limit",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-API-Key",
+            "required": true,
+            "schema": {
+              "title": "X-Api-Key",
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-Partner-Id",
+            "required": true,
+            "schema": {
+              "title": "X-Partner-Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/RiskDecisionSummary"
+                  },
+                  "title": "Response List Recent Risk Decisions Api V1 Mandates Risk Decisions Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "List Recent Risk Decisions",
+        "tags": [
+          "mandates"
+        ]
+      }
+    },
+    "/api/v1/metrics": {
+      "get": {
+        "operationId": "get_metrics_api_v1_metrics_get",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "X-API-Key",
+            "required": true,
+            "schema": {
+              "title": "X-Api-Key",
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-Partner-Id",
+            "required": true,
+            "schema": {
+              "title": "X-Partner-Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Get Metrics",
+        "tags": [
+          "metrics"
+        ]
+      }
+    },
+    "/api/v1/nudges/events": {
+      "post": {
+        "operationId": "record_nudge_event_api_v1_nudges_events_post",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "X-API-Key",
+            "required": true,
+            "schema": {
+              "title": "X-Api-Key",
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-Partner-Id",
+            "required": true,
+            "schema": {
+              "title": "X-Partner-Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-Idempotency-Key",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Idempotency-Key"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/NudgeEventRecordRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NudgeEventRecordResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Record Nudge Event",
+        "tags": [
+          "nudges"
+        ]
+      }
+    },
+    "/api/v1/nudges/generate": {
+      "post": {
+        "operationId": "generate_nudge_api_v1_nudges_generate_post",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "X-API-Key",
+            "required": true,
+            "schema": {
+              "title": "X-Api-Key",
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-Partner-Id",
+            "required": true,
+            "schema": {
+              "title": "X-Partner-Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-Idempotency-Key",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Idempotency-Key"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/NudgeGenerateRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NudgeGenerateResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Generate Nudge",
+        "tags": [
+          "intelligence"
+        ]
+      }
+    },
+    "/api/v1/obligations/risk": {
+      "post": {
+        "operationId": "score_obligation_risk_api_v1_obligations_risk_post",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "X-API-Key",
+            "required": true,
+            "schema": {
+              "title": "X-Api-Key",
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-Partner-Id",
+            "required": true,
+            "schema": {
+              "title": "X-Partner-Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-Idempotency-Key",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Idempotency-Key"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PaymentObligationRiskRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PaymentObligationRiskResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Score Obligation Risk",
+        "tags": [
+          "obligations"
+        ]
+      }
+    },
+    "/api/v1/outcomes/attempts": {
+      "post": {
+        "operationId": "record_payment_attempt_api_v1_outcomes_attempts_post",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "X-API-Key",
+            "required": true,
+            "schema": {
+              "title": "X-Api-Key",
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-Partner-Id",
+            "required": true,
+            "schema": {
+              "title": "X-Partner-Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-Idempotency-Key",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Idempotency-Key"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PaymentAttemptRecordRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PaymentAttemptRecordResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Record Payment Attempt",
+        "tags": [
+          "outcomes"
+        ]
+      }
+    },
+    "/api/v1/recommendations/payment-action": {
+      "post": {
+        "operationId": "recommend_payment_action_api_v1_recommendations_payment_action_post",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "X-API-Key",
+            "required": true,
+            "schema": {
+              "title": "X-Api-Key",
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-Partner-Id",
+            "required": true,
+            "schema": {
+              "title": "X-Partner-Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-Idempotency-Key",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Idempotency-Key"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RecommendationRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RecommendationResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Recommend Payment Action",
+        "tags": [
+          "recommendations"
+        ]
+      }
+    },
+    "/api/v1/retries/optimize": {
+      "post": {
+        "operationId": "optimize_retry_api_v1_retries_optimize_post",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "X-API-Key",
+            "required": true,
+            "schema": {
+              "title": "X-Api-Key",
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-Partner-Id",
+            "required": true,
+            "schema": {
+              "title": "X-Partner-Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-Idempotency-Key",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Idempotency-Key"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RetryOptimizeRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RetryOptimizeResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Optimize Retry",
+        "tags": [
+          "intelligence"
+        ]
+      }
+    },
+    "/api/v1/tenants": {
+      "post": {
+        "operationId": "create_partner_tenant_api_v1_tenants_post",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "X-Idempotency-Key",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Idempotency-Key"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TenantCreateRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TenantResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Create Partner Tenant",
+        "tags": [
+          "tenants"
+        ]
+      }
+    },
+    "/api/v1/tenants/{partner_id}": {
+      "get": {
+        "operationId": "get_partner_tenant_api_v1_tenants__partner_id__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "partner_id",
+            "required": true,
+            "schema": {
+              "title": "Partner Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TenantResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Get Partner Tenant",
+        "tags": [
+          "tenants"
+        ]
+      }
+    }
+  }
+}

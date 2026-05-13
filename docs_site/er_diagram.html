@@ -1,0 +1,340 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>APIX ER Diagram</title>
+    <link rel="stylesheet" href="./styles.css" />
+    <script type="module">
+      import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.esm.min.mjs";
+
+      mermaid.initialize({
+        startOnLoad: true,
+        securityLevel: "strict",
+        theme: "base",
+        themeVariables: {
+          primaryColor: "#ffffff",
+          primaryTextColor: "#0f172a",
+          primaryBorderColor: "#d9e2ec",
+          lineColor: "#5b6575",
+          secondaryColor: "#f0f4f8",
+          tertiaryColor: "#e8f1fb",
+          fontFamily: "Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, Segoe UI, sans-serif"
+        }
+      });
+    </script>
+  </head>
+  <body class="diagram-page">
+    <header class="diagram-header">
+      <a class="button secondary" href="./index.html">Back to API docs</a>
+      <div>
+        <div class="eyebrow">Data model</div>
+        <h1>Entity Relationship Diagram</h1>
+        <p class="lead">
+          Production value-path schema for tenancy, credentials, consent, balance context, risk decisions,
+          audit, nudges, handoffs, outcomes, analytics, and optional knowledge/copilot storage.
+        </p>
+      </div>
+    </header>
+
+    <main class="diagram-layout">
+      <section class="diagram-panel" aria-label="APIX entity relationship diagram">
+        <pre class="mermaid">
+erDiagram
+    PARTNER_TENANTS {
+        int id PK
+        string partner_id UK
+        string name
+        string partner_type
+        string status
+        text branding
+        text policy
+        datetime created_at
+        datetime updated_at
+    }
+
+    API_CREDENTIALS {
+        int id PK
+        string partner_id FK
+        string api_key_hash
+        string status
+        json scopes
+        int rate_limit_per_minute
+        datetime created_at
+        datetime rotated_at
+    }
+
+    CONSENT_CONTEXTS {
+        int id PK
+        string partner_id FK
+        string user_ref
+        string consent_id
+        string status
+        string scope
+        json metadata_json
+        datetime created_at
+    }
+
+    BALANCE_SNAPSHOTS {
+        int id PK
+        string partner_id FK
+        string user_ref
+        string consent_id
+        float available_balance
+        float upcoming_outflows
+        string currency
+        string source
+        int freshness_seconds
+        json metadata_json
+        datetime observed_at
+        datetime created_at
+    }
+
+    RISK_DECISIONS {
+        int id PK
+        string partner_id FK
+        string decision_id
+        string mandate_ref
+        string user_ref
+        string obligation_id
+        string obligation_type
+        float risk_score
+        float confidence_score
+        string risk_level
+        json reason_codes
+        string recommendation
+        string execution_boundary
+        string audit_id
+        string trace_id
+        json risk_driver_breakdown
+        string rule_version
+        string policy_version
+        boolean requires_user_authorization
+        datetime created_at
+    }
+
+    AUDIT_EVENTS {
+        int id PK
+        string partner_id FK
+        string audit_id UK
+        string decision_id
+        string event_type
+        json event_payload
+        string trace_id
+        string idempotency_key
+        string consent_id
+        json input_summary
+        json output_summary
+        string policy_version
+        string rule_version
+        datetime created_at
+    }
+
+    IDEMPOTENCY_RECORDS {
+        int id PK
+        string partner_id FK
+        string endpoint
+        string idempotency_key
+        string request_hash
+        json response_body
+        string status
+        datetime created_at
+        datetime updated_at
+    }
+
+    PAYMENT_OBLIGATIONS {
+        int id PK
+        string partner_id FK
+        string obligation_id
+        string obligation_type
+        string user_ref
+        float amount
+        string currency
+        datetime due_date
+        string category
+        string mandate_status
+        json metadata_json
+        datetime created_at
+    }
+
+    PAYMENT_ATTEMPTS {
+        int id PK
+        string partner_id FK
+        string attempt_id
+        string obligation_id
+        string decision_id
+        datetime attempted_at
+        float amount
+        string currency
+        string status
+        string failure_reason
+        json metadata_json
+        datetime created_at
+    }
+
+    NUDGES {
+        int id PK
+        string partner_id FK
+        string nudge_id
+        string decision_id
+        string audience
+        string channel
+        text message
+        datetime created_at
+    }
+
+    NUDGE_EVENTS {
+        int id PK
+        string partner_id FK
+        string event_id
+        string nudge_id
+        string decision_id
+        string obligation_id
+        string event_type
+        string channel
+        datetime occurred_at
+        json metadata_json
+        datetime created_at
+    }
+
+    PARTNER_HANDOFFS {
+        int id PK
+        string partner_id FK
+        string handoff_id
+        string decision_id
+        json handoff_payload
+        string status
+        string trace_id
+        string execution_boundary
+        string requires_user_authorization
+        string handoff_type
+        string partner_flow
+        datetime created_at
+        datetime updated_at
+    }
+
+    PARTNER_POLICIES {
+        int id PK
+        string partner_id FK
+        string policy_version
+        json allowed_actions
+        json blocked_actions
+        string allow_partner_operational_data
+        json thresholds
+        datetime created_at
+    }
+
+    PARTNER_BRANDING {
+        int id PK
+        string partner_id FK
+        string brand_name
+        json theme
+        datetime created_at
+    }
+
+    MANDATE_INPUTS {
+        int id PK
+        string partner_id FK
+        string decision_id
+        json payload
+        datetime created_at
+    }
+
+    KNOWLEDGE_DOCUMENTS {
+        int id PK
+        string partner_id
+        string document_id
+        string title
+        string source
+        text content
+        datetime created_at
+    }
+
+    KNOWLEDGE_CHUNKS {
+        int id PK
+        string partner_id
+        string document_id
+        string chunk_id
+        text text
+        json embedding
+        float score_hint
+        datetime created_at
+    }
+
+    COPILOT_CONVERSATIONS {
+        int id PK
+        string partner_id
+        string conversation_id
+        datetime created_at
+    }
+
+    COPILOT_MESSAGES {
+        int id PK
+        string partner_id
+        string conversation_id
+        string role
+        text content
+        datetime created_at
+    }
+
+    PARTNER_TENANTS ||--o{ API_CREDENTIALS : authenticates
+    PARTNER_TENANTS ||--o{ CONSENT_CONTEXTS : owns
+    PARTNER_TENANTS ||--o{ BALANCE_SNAPSHOTS : receives
+    PARTNER_TENANTS ||--o{ RISK_DECISIONS : produces
+    PARTNER_TENANTS ||--o{ AUDIT_EVENTS : audits
+    PARTNER_TENANTS ||--o{ IDEMPOTENCY_RECORDS : deduplicates
+    PARTNER_TENANTS ||--o{ PAYMENT_OBLIGATIONS : tracks
+    PARTNER_TENANTS ||--o{ PAYMENT_ATTEMPTS : reports
+    PARTNER_TENANTS ||--o{ NUDGES : generates
+    PARTNER_TENANTS ||--o{ NUDGE_EVENTS : records
+    PARTNER_TENANTS ||--o{ PARTNER_HANDOFFS : hands_off
+    PARTNER_TENANTS ||--o{ PARTNER_POLICIES : configures
+    PARTNER_TENANTS ||--o{ PARTNER_BRANDING : brands
+    PARTNER_TENANTS ||--o{ MANDATE_INPUTS : stores
+
+    CONSENT_CONTEXTS ||--o{ BALANCE_SNAPSHOTS : authorizes
+    CONSENT_CONTEXTS ||--o{ RISK_DECISIONS : authorizes
+
+    PAYMENT_OBLIGATIONS ||--o{ RISK_DECISIONS : evaluated_by
+    PAYMENT_OBLIGATIONS ||--o{ PAYMENT_ATTEMPTS : attempted_as
+    PAYMENT_OBLIGATIONS ||--o{ NUDGE_EVENTS : nudged_for
+
+    RISK_DECISIONS ||--o{ AUDIT_EVENTS : has_timeline
+    RISK_DECISIONS ||--o{ NUDGES : drives
+    RISK_DECISIONS ||--o{ NUDGE_EVENTS : linked_to
+    RISK_DECISIONS ||--o{ PAYMENT_ATTEMPTS : measured_by
+    RISK_DECISIONS ||--o{ PARTNER_HANDOFFS : creates
+    RISK_DECISIONS ||--o{ MANDATE_INPUTS : sourced_from
+
+    NUDGES ||--o{ NUDGE_EVENTS : lifecycle
+
+    KNOWLEDGE_DOCUMENTS ||--o{ KNOWLEDGE_CHUNKS : chunked_into
+    COPILOT_CONVERSATIONS ||--o{ COPILOT_MESSAGES : contains
+        </pre>
+      </section>
+
+      <aside class="diagram-notes" aria-label="Database design notes">
+        <section class="utility-card">
+          <h2>Design Notes</h2>
+          <ul class="note-list">
+            <li><strong>Tenant boundary:</strong> `partner_id` scopes business data across operational tables.</li>
+            <li><strong>Central record:</strong> `risk_decisions` links recommendations, audits, nudges, attempts, and handoffs.</li>
+            <li><strong>Retry safety:</strong> `idempotency_records` prevents duplicate mutating operations.</li>
+            <li><strong>Compliance timeline:</strong> `audit_events` records decision and handoff evidence with trace IDs.</li>
+            <li><strong>Measurement loop:</strong> `payment_attempts` and `nudge_events` support analytics and model improvement.</li>
+            <li><strong>Optional AI storage:</strong> knowledge and copilot tables support retrieval workflows, not payment execution.</li>
+          </ul>
+        </section>
+
+        <section class="utility-card compact-card">
+          <h2>Related References</h2>
+          <a href="./api_reference.html">API specification</a>
+          <a href="./security.html">Security model</a>
+          <a href="./regulatory_boundaries.html">Regulatory boundaries</a>
+          <a href="./database_design.html">Database design</a>
+          <a href="./openapi.json">OpenAPI JSON</a>
+        </section>
+      </aside>
+    </main>
+  </body>
+</html>

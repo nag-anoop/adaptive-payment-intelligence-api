@@ -1,0 +1,1023 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>APIX Bank Flow Simulation</title>
+    <style>
+      :root {
+        --bg: #f6f8fb;
+        --panel: #ffffff;
+        --ink: #101828;
+        --muted: #667085;
+        --line: #d8dee9;
+        --blue: #0a66c2;
+        --green: #0e7c66;
+        --amber: #a15c00;
+        --red: #b42318;
+        --violet: #7047c4;
+        --slate: #263244;
+        --soft: #eef4fb;
+        --shadow: 0 14px 38px rgba(16, 24, 40, 0.09);
+        --shadow-soft: 0 8px 22px rgba(16, 24, 40, 0.07);
+        font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        margin: 0;
+        background:
+          linear-gradient(90deg, rgba(216, 222, 233, 0.45) 1px, transparent 1px),
+          linear-gradient(180deg, rgba(216, 222, 233, 0.35) 1px, transparent 1px),
+          radial-gradient(circle at 14% 6%, rgba(10, 102, 194, 0.1), transparent 31%),
+          linear-gradient(180deg, #fff 0%, var(--bg) 68%);
+        background-size: 72px 72px, 72px 72px, auto, auto;
+        color: var(--ink);
+      }
+
+      button {
+        font: inherit;
+      }
+
+      .shell {
+        max-width: 1500px;
+        margin: 0 auto;
+        padding: 20px 24px 28px;
+      }
+
+      .topbar,
+      .hero,
+      .simulation-card,
+      .detail-card,
+        .metric-card,
+        .legend-card {
+        border: 1px solid rgba(216, 222, 233, 0.95);
+        border-radius: 8px;
+        background: rgba(255, 255, 255, 0.94);
+        box-shadow: var(--shadow);
+      }
+
+      .topbar {
+        position: sticky;
+        top: 0;
+        z-index: 10;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 16px;
+        padding: 12px 14px;
+        backdrop-filter: blur(18px);
+      }
+
+      .brand {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+      }
+
+      .mark {
+        width: 40px;
+        height: 40px;
+        display: grid;
+        place-items: center;
+        border-radius: 8px;
+        background: var(--ink);
+        color: #fff;
+        font-weight: 900;
+      }
+
+      .top-meta {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        flex-wrap: wrap;
+      }
+
+      .status-chip {
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+        min-height: 32px;
+        padding: 7px 10px;
+        border: 1px solid var(--line);
+        border-radius: 999px;
+        background: #fff;
+        color: var(--muted);
+        font-size: 12px;
+        font-weight: 800;
+      }
+
+      .status-chip::before {
+        content: "";
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+        background: var(--green);
+      }
+
+      .brand span,
+      p,
+      .muted,
+      .node small,
+      .metric-card span,
+      .detail-label {
+        color: var(--muted);
+      }
+
+      .actions {
+        display: flex;
+        gap: 8px;
+        flex-wrap: wrap;
+      }
+
+      .button {
+        border: 0;
+        border-radius: 8px;
+        padding: 10px 13px;
+        font-weight: 800;
+        cursor: pointer;
+        color: var(--ink);
+        background: var(--soft);
+        transition: transform 140ms ease, background 140ms ease, box-shadow 140ms ease;
+      }
+
+      .button:hover {
+        transform: translateY(-1px);
+        box-shadow: var(--shadow-soft);
+      }
+
+      .button.primary {
+        background: var(--blue);
+        color: #fff;
+      }
+
+      .button:disabled {
+        opacity: 0.58;
+        cursor: not-allowed;
+      }
+
+      .hero {
+        display: grid;
+        grid-template-columns: minmax(0, 1.1fr) minmax(360px, 0.9fr);
+        gap: 20px;
+        margin-top: 16px;
+        padding: 24px;
+      }
+
+      .eyebrow {
+        color: var(--blue);
+        font-size: 12px;
+        font-weight: 900;
+        letter-spacing: 0;
+        text-transform: uppercase;
+      }
+
+      h1,
+      h2,
+      h3 {
+        margin: 0;
+        letter-spacing: 0;
+      }
+
+      h1 {
+        margin-top: 10px;
+        max-width: 850px;
+        font-size: 46px;
+        line-height: 1.05;
+      }
+
+      h2 {
+        margin-top: 8px;
+        font-size: 26px;
+      }
+
+      h3 {
+        font-size: 16px;
+      }
+
+      .lead {
+        max-width: 880px;
+        font-size: 18px;
+        line-height: 1.62;
+      }
+
+      .metric-grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 10px;
+      }
+
+      .metric-card {
+        position: relative;
+        overflow: hidden;
+        padding: 14px;
+        box-shadow: none;
+      }
+
+      .metric-card::before {
+        content: "";
+        position: absolute;
+        left: 0;
+        top: 0;
+        bottom: 0;
+        width: 4px;
+        background: var(--blue);
+      }
+
+      .metric-card b,
+      .metric-card span {
+        display: block;
+      }
+
+      .metric-card b {
+        margin-top: 5px;
+        font-size: 20px;
+      }
+
+      .layout {
+        display: grid;
+        grid-template-columns: minmax(0, 1.38fr) minmax(390px, 0.62fr);
+        gap: 16px;
+        margin-top: 16px;
+      }
+
+      .simulation-card {
+        overflow: hidden;
+      }
+
+      .sim-head {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 12px;
+        padding: 14px 16px;
+        border-bottom: 1px solid var(--line);
+      }
+
+      .progress-shell {
+        min-width: 220px;
+      }
+
+      .progress-track {
+        height: 8px;
+        overflow: hidden;
+        border-radius: 999px;
+        background: #e6edf5;
+        margin-top: 8px;
+      }
+
+      .progress-fill {
+        width: 0%;
+        height: 100%;
+        border-radius: inherit;
+        background: linear-gradient(90deg, var(--blue), var(--green));
+        transition: width 300ms ease;
+      }
+
+      .stage {
+        position: relative;
+        min-height: 820px;
+        overflow: hidden;
+        background:
+          radial-gradient(circle at 50% 45%, rgba(10, 102, 194, 0.07), transparent 36%),
+          linear-gradient(90deg, rgba(216, 222, 233, 0.5) 1px, transparent 1px),
+          linear-gradient(180deg, rgba(216, 222, 233, 0.45) 1px, transparent 1px),
+          #fbfdff;
+        background-size: 56px 56px;
+      }
+
+      .lane {
+        position: absolute;
+        top: 0;
+        bottom: 0;
+        width: 20%;
+        border-right: 1px solid rgba(216, 222, 233, 0.74);
+        padding: 12px;
+      }
+
+      .lane:nth-child(1) {
+        left: 0;
+      }
+
+      .lane:nth-child(2) {
+        left: 20%;
+      }
+
+      .lane:nth-child(3) {
+        left: 40%;
+      }
+
+      .lane:nth-child(4) {
+        left: 60%;
+      }
+
+      .lane:nth-child(5) {
+        left: 80%;
+        border-right: 0;
+      }
+
+      .lane-title {
+        display: inline-flex;
+        width: 100%;
+        justify-content: center;
+        padding: 7px 9px;
+        border-radius: 8px;
+        background: rgba(255, 255, 255, 0.92);
+        color: var(--slate);
+        font-size: 12px;
+        font-weight: 900;
+        box-shadow: var(--shadow-soft);
+      }
+
+      .node {
+        position: absolute;
+        width: clamp(136px, 15.2%, 168px);
+        min-height: 96px;
+        padding: 30px 11px 11px 14px;
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        background: #fff;
+        box-shadow: var(--shadow-soft);
+        transition: transform 220ms ease, border-color 220ms ease, background 220ms ease, box-shadow 220ms ease;
+        overflow: hidden;
+      }
+
+      .node-step {
+        position: absolute;
+        left: 10px;
+        top: 8px;
+        display: inline-grid;
+        place-items: center;
+        min-width: 28px;
+        height: 18px;
+        border-radius: 999px;
+        background: var(--soft);
+        color: var(--blue);
+        font-size: 11px;
+        font-weight: 900;
+        line-height: 1;
+      }
+
+      .node::before {
+        content: "";
+        position: absolute;
+        left: 0;
+        top: 10px;
+        bottom: 10px;
+        width: 4px;
+        border-radius: 0 4px 4px 0;
+        background: var(--blue);
+      }
+
+      .node.actor::before {
+        background: var(--green);
+      }
+
+      .node.api::before {
+        background: var(--blue);
+      }
+
+      .node.service::before {
+        background: var(--violet);
+      }
+
+      .node.decision::before {
+        background: var(--amber);
+      }
+
+      .node.evidence::before {
+        background: var(--green);
+      }
+
+      .node.boundary::before {
+        background: var(--red);
+      }
+
+      .node b,
+      .node small {
+        display: block;
+        overflow-wrap: anywhere;
+        hyphens: auto;
+      }
+
+      .node small {
+        margin-top: 5px;
+        font-size: 12px;
+        line-height: 1.32;
+      }
+
+      .node b {
+        font-size: 14px;
+        line-height: 1.2;
+      }
+
+      .node.active {
+        border-color: var(--blue);
+        background: linear-gradient(180deg, #f7fbff, #ffffff);
+        transform: translateY(-5px);
+        box-shadow: 0 0 0 5px rgba(10, 102, 194, 0.15), 0 20px 46px rgba(10, 102, 194, 0.2);
+      }
+
+      .node.active .node-step {
+        background: var(--blue);
+        color: #fff;
+      }
+
+      .node.passed {
+        border-color: rgba(14, 124, 102, 0.42);
+        background: #fbfffd;
+      }
+
+      .node.passed::after {
+        content: "";
+        position: absolute;
+        right: 10px;
+        top: 10px;
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+        background: var(--green);
+      }
+
+      .node.passed .node-step {
+        background: rgba(14, 124, 102, 0.12);
+        color: var(--green);
+      }
+
+      .node.decision {
+        border-color: rgba(161, 92, 0, 0.55);
+      }
+
+      .svg-lines {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        pointer-events: none;
+      }
+
+      .flow-line {
+        fill: none;
+        stroke: rgba(38, 50, 68, 0.18);
+        stroke-width: 2.4;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+        stroke-dasharray: 4 7;
+      }
+
+      .flow-line.active {
+        stroke: rgba(10, 102, 194, 0.82);
+        stroke-width: 4.5;
+        filter: drop-shadow(0 0 8px rgba(10, 102, 194, 0.32));
+        stroke-dasharray: 10 8;
+        animation: dash 900ms linear infinite;
+      }
+
+      @keyframes dash {
+        to {
+          stroke-dashoffset: -18;
+        }
+      }
+
+      .detail-card {
+        position: sticky;
+        top: 88px;
+        overflow: hidden;
+      }
+
+      .detail-head {
+        padding: 15px;
+        border-bottom: 1px solid var(--line);
+      }
+
+      .detail-body {
+        display: grid;
+        gap: 10px;
+        padding: 12px;
+      }
+
+      .detail-row {
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        padding: 10px 11px;
+        background: #fbfdff;
+      }
+
+      .detail-label {
+        display: block;
+        margin-bottom: 5px;
+        font-size: 12px;
+        font-weight: 900;
+        text-transform: uppercase;
+      }
+
+      .detail-value {
+        line-height: 1.45;
+      }
+
+      .legend {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 10px;
+        margin-top: 16px;
+      }
+
+      .exec-summary {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 10px;
+        margin-top: 16px;
+      }
+
+      .legend-card {
+        padding: 12px;
+        box-shadow: none;
+      }
+
+      .legend-card b,
+      .legend-card span {
+        display: block;
+      }
+
+      .legend-card span {
+        margin-top: 5px;
+        color: var(--muted);
+      }
+
+      .dot {
+        display: inline-block;
+        width: 10px;
+        height: 10px;
+        margin-right: 7px;
+        border-radius: 50%;
+        background: var(--blue);
+      }
+
+      @media (max-width: 1180px) {
+        .hero,
+        .layout,
+        .legend,
+        .exec-summary {
+          grid-template-columns: 1fr;
+        }
+
+        .detail-card {
+          position: relative;
+          top: auto;
+        }
+      }
+
+      @media (max-width: 760px) {
+        .shell {
+          padding: 14px;
+        }
+
+        .topbar,
+        .sim-head {
+          align-items: flex-start;
+          flex-direction: column;
+        }
+
+        h1 {
+          font-size: 34px;
+        }
+
+        .metric-grid {
+          grid-template-columns: 1fr;
+        }
+
+        .stage {
+          min-height: 900px;
+          overflow-x: auto;
+          min-width: 980px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main class="shell">
+      <header class="topbar">
+        <div class="brand">
+          <div class="mark">AX</div>
+          <div>
+            <b>APIX Bank Flow Simulation</b>
+            <span>Animated service invocation and decision walkthrough</span>
+          </div>
+        </div>
+        <div class="top-meta">
+          <span class="status-chip">Demo-ready</span>
+          <div class="actions">
+            <button id="playBtn" class="button primary" type="button">Play simulation</button>
+            <button id="stepBtn" class="button" type="button">Next step</button>
+            <button id="resetBtn" class="button" type="button">Reset</button>
+          </div>
+        </div>
+      </header>
+
+      <section class="hero">
+        <div>
+          <div class="eyebrow">Scenario</div>
+          <h1>User A reviews an upcoming recurring debit inside the bank journey.</h1>
+          <p class="lead">
+            The simulation shows User A's action, the bank follow-up, which API and internal service are invoked,
+            what gets evaluated, what decision is made, and which actor receives the next task. It is intentionally
+            presented as a bank-first context-flow diagram, not a long document.
+          </p>
+        </div>
+        <div class="metric-grid">
+          <div class="metric-card"><span>User</span><b>Aarav Sharma</b></div>
+          <div class="metric-card"><span>Obligation</span><b>Recurring insurance premium</b></div>
+          <div class="metric-card"><span>Amount due</span><b>INR 8,500</b></div>
+          <div class="metric-card"><span>Available balance</span><b>INR 4,200</b></div>
+        </div>
+      </section>
+
+      <section class="exec-summary">
+        <div class="legend-card"><b>Primary trigger</b><span>User opens the bank app before due date.</span></div>
+        <div class="legend-card"><b>Core decision</b><span>HIGH risk, SEND_NUDGE, bank-controlled customer boundary.</span></div>
+        <div class="legend-card"><b>Control point</b><span>APIX recommends and audits. The bank owns the customer action.</span></div>
+        <div class="legend-card"><b>Feedback loop</b><span>Nudge + outcome events feed payment reliability analytics.</span></div>
+      </section>
+
+      <section class="layout">
+        <div class="simulation-card">
+          <div class="sim-head">
+            <div>
+              <div class="eyebrow">Animated context flow</div>
+              <h2>User action to bank decision to follow-up action</h2>
+            </div>
+            <div class="progress-shell">
+              <span id="progressText" class="muted">Step 1 of 14</span>
+              <div class="progress-track"><div id="progressFill" class="progress-fill"></div></div>
+            </div>
+          </div>
+          <div id="stage" class="stage">
+            <div class="lane"><span class="lane-title">User + Bank</span></div>
+            <div class="lane"><span class="lane-title">API Layer</span></div>
+            <div class="lane"><span class="lane-title">Domain Services</span></div>
+            <div class="lane"><span class="lane-title">Decision + Evidence</span></div>
+            <div class="lane"><span class="lane-title">Actors + Outcomes</span></div>
+            <svg id="lineLayer" class="svg-lines"></svg>
+          </div>
+        </div>
+
+        <aside class="detail-card">
+          <div class="detail-head">
+            <div class="eyebrow">Current step</div>
+            <h2 id="detailTitle">Ready</h2>
+            <p id="detailSubtitle">Press play to start the context simulation.</p>
+          </div>
+          <div class="detail-body">
+            <div class="detail-row"><span class="detail-label">User action</span><div id="detailUser" class="detail-value">-</div></div>
+            <div class="detail-row"><span class="detail-label">Service invoked</span><div id="detailService" class="detail-value">-</div></div>
+            <div class="detail-row"><span class="detail-label">Calls / dependency</span><div id="detailCalls" class="detail-value">-</div></div>
+            <div class="detail-row"><span class="detail-label">Evaluated</span><div id="detailEval" class="detail-value">-</div></div>
+            <div class="detail-row"><span class="detail-label">Decision made</span><div id="detailDecision" class="detail-value">-</div></div>
+            <div class="detail-row"><span class="detail-label">Follow-up action</span><div id="detailFollow" class="detail-value">-</div></div>
+          </div>
+        </aside>
+      </section>
+
+      <section class="legend">
+        <div class="legend-card"><b><span class="dot"></span>Blue route</b><span>Current invocation path through the bank-first system.</span></div>
+        <div class="legend-card"><b><span class="dot" style="background: var(--amber)"></span>Decision node</b><span>Where risk, confidence, or boundary is decided.</span></div>
+        <div class="legend-card"><b><span class="dot" style="background: var(--green)"></span>Evidence node</b><span>Where APIX records audit, nudge, outcome, or analytics evidence.</span></div>
+        <div class="legend-card"><b><span class="dot" style="background: var(--red)"></span>Boundary</b><span>No payment execution, no PIN, no mandate modification by APIX.</span></div>
+      </section>
+    </main>
+
+    <script>
+      const nodes = [
+        { id: "user", step: "01", title: "User A", subtitle: "Reviews payment health", x: 2.2, y: 92, type: "actor" },
+        { id: "bank", step: "02", title: "Bank App", subtitle: "Demo Bank mobile/backend", x: 2.2, y: 278, type: "actor" },
+        { id: "bankOps", step: "11", title: "Bank Ops", subtitle: "Payment health team", x: 2.2, y: 464, type: "actor" },
+        { id: "gateway", step: "03", title: "API Gateway", subtitle: "Auth, scopes, idempotency", x: 22.2, y: 176, type: "api" },
+        { id: "docs", step: "UI", title: "Docs / UI", subtitle: "Context flow request", x: 22.2, y: 432, type: "api" },
+        { id: "consent", step: "04", title: "ConsentValidator", subtitle: "Consent status + tenant scope", x: 42.2, y: 62, type: "service" },
+        { id: "balance", step: "05", title: "BalanceSnapshotService", subtitle: "Fresh bank-owned liquidity summary", x: 42.2, y: 176, type: "service" },
+        { id: "obligation", step: "06", title: "ObligationRiskService", subtitle: "Builds risk input", x: 42.2, y: 290, type: "service" },
+        { id: "risk", step: "07", title: "RiskEngine", subtitle: "Score + reason codes", x: 42.2, y: 404, type: "decision" },
+        { id: "recommend", step: "08", title: "RecommendationEngine", subtitle: "Allowed safe actions", x: 42.2, y: 518, type: "decision" },
+        { id: "nudge", step: "09", title: "NudgeGenerator", subtitle: "Bank-safe copy templates", x: 42.2, y: 632, type: "service" },
+        { id: "decision", step: "08", title: "RiskDecision", subtitle: "HIGH, confidence 0.80", x: 62.2, y: 126, type: "decision" },
+        { id: "audit", step: "08", title: "AuditEvent", subtitle: "Traceable evidence", x: 62.2, y: 290, type: "evidence" },
+        { id: "handoff", step: "13", title: "BankHandoff", subtitle: "Bank-controlled screen", x: 62.2, y: 454, type: "boundary" },
+        { id: "analytics", step: "14", title: "Analytics", subtitle: "Uplift + reason performance", x: 62.2, y: 618, type: "evidence" },
+        { id: "customer", step: "10", title: "Customer Message", subtitle: "Bank app nudge", x: 82.2, y: 116, type: "actor" },
+        { id: "support", step: "12", title: "Support Agent", subtitle: "Explanation for user", x: 82.2, y: 282, type: "actor" },
+        { id: "ops", step: "11", title: "Ops Queue", subtitle: "Retry window / recovery", x: 82.2, y: 448, type: "actor" },
+        { id: "outcome", step: "14", title: "Outcome Feed", subtitle: "Succeeded / failed attempt", x: 82.2, y: 614, type: "evidence" },
+      ];
+
+      const steps = [
+        {
+          title: "User A opens payment health",
+          route: ["user", "bank"],
+          user: "User A opens Demo Bank's payment-health screen before the insurance premium due date.",
+          service: "Bank App",
+          calls: "No APIX call yet. Bank app prepares the customer and obligation context.",
+          evaluated: "User reference, consent ID, premium amount, due date, bank policy, masked obligation reference.",
+          decision: "The bank decides this obligation needs a risk check before customer communication.",
+          follow: "Bank backend calls APIX with consent-backed data.",
+        },
+        {
+          title: "Bank invokes API gateway",
+          route: ["bank", "gateway"],
+          user: "Bank backend submits a protected request.",
+          service: "API Gateway / FastAPI dependencies",
+          calls: "scoped_partner, API key verification, idempotency key validation, rate limit check.",
+          evaluated: "X-Partner-Id, X-API-Key, required scope, request size, X-Idempotency-Key.",
+          decision: "Request is accepted as BANK_001 with risk/nudge/analytics permissions.",
+          follow: "Route continues to the requested domain service.",
+        },
+        {
+          title: "Consent is validated",
+          route: ["gateway", "consent"],
+          user: "Bank includes CONSENT_DEMO_001 for User A.",
+          service: "ConsentValidator",
+          calls: "ConsentRepository.get_by_consent_id",
+          evaluated: "Tenant ownership, consent status, consent expiry/revocation posture.",
+          decision: "Consent is ACTIVE and scoped to the bank/customer context.",
+          follow: "APIX can use bank-provided balance and obligation signals.",
+        },
+        {
+          title: "Balance snapshot is recorded",
+          route: ["gateway", "balance"],
+          user: "Bank sends sanitized balance context.",
+          service: "BalanceSnapshotService",
+          calls: "BalanceSnapshotRepository.create",
+          evaluated: "Available balance INR 4,200, upcoming outflows INR 1,800, freshness window.",
+          decision: "Snapshot is fresh enough for downstream risk scoring.",
+          follow: "Risk scoring can use this liquidity context if the next request omits balance fields.",
+        },
+        {
+          title: "Obligation risk service starts",
+          route: ["bank", "gateway", "obligation"],
+          user: "Bank asks APIX to score the recurring premium risk.",
+          service: "PaymentObligationRiskService",
+          calls: "BalanceSnapshotService fallback, RiskEngine, RecommendationEngine, AuditRepository, RiskDecisionRepository.",
+          evaluated: "Obligation type, amount, due date, balance, outflows, historical attempt/failure features.",
+          decision: "The request is transformed into a risk-scoring input.",
+          follow: "RiskEngine calculates score and reason codes.",
+        },
+        {
+          title: "Risk is evaluated",
+          route: ["obligation", "risk"],
+          user: "No new user action. APIX evaluates the payment obligation.",
+          service: "RiskEngine",
+          calls: "Internal transparent scorecard logic.",
+          evaluated: "Balance gap, post-outflow buffer, amount pressure, historical failures, category risk.",
+          decision: "Risk is HIGH because balance plus known outflows cannot safely cover the premium.",
+          follow: "RecommendationEngine decides the allowed next action.",
+        },
+        {
+          title: "Safe recommendation is selected",
+          route: ["risk", "recommend"],
+          user: "No user action. APIX applies guardrails.",
+          service: "RecommendationEngine + Guardrails",
+          calls: "validate_recommendation_actions",
+          evaluated: "Risk level HIGH, payment category INSURANCE, blocked payment-execution actions.",
+          decision: "Recommendation is SEND_NUDGE with user authorization boundary.",
+          follow: "Decision and audit evidence are persisted.",
+        },
+        {
+          title: "Decision and audit are written",
+          route: ["recommend", "decision", "audit"],
+          user: "No user action. APIX writes evidence.",
+          service: "RiskDecisionRepository + AuditRepository",
+          calls: "PostgreSQL transaction writes risk decision and audit event.",
+          evaluated: "Decision ID, trace ID, confidence score, reason codes, rule version, idempotency key.",
+          decision: "Decision becomes traceable and replay-safe.",
+          follow: "Bank can generate a customer nudge or show the decision to ops/support.",
+        },
+        {
+          title: "Customer nudge is generated",
+          route: ["bank", "gateway", "nudge", "customer"],
+          user: "Bank requests end-user message copy.",
+          service: "NudgeGenerator",
+          calls: "Nudge policy templates and guardrail checks.",
+          evaluated: "Audience END_USER, channel IN_APP, risk HIGH, amount INR 8,500, recurring premium.",
+          decision: "Safe reminder copy is generated without asking for PIN or implying debit execution.",
+          follow: "Bank app sends the message and records the nudge event.",
+        },
+        {
+          title: "Nudge event is recorded",
+          route: ["customer", "bank", "gateway", "audit"],
+          user: "User receives the bank-owned in-app message.",
+          service: "NudgeEventService",
+          calls: "NudgeEventRepository.create",
+          evaluated: "Event type SENT, channel IN_APP, decision ID, obligation ID, timestamp.",
+          decision: "APIX now has evidence that the recommendation became an actual customer contact.",
+          follow: "Bank ops can plan recovery based on the same decision.",
+        },
+        {
+          title: "Ops receives retry guidance",
+          route: ["bankOps", "gateway", "recommend", "ops"],
+          user: "Bank ops reviews risky premium recovery queue.",
+          service: "RetryOptimizer",
+          calls: "Retry window recommendation logic.",
+          evaluated: "Risk level HIGH, amount INR 8,500, non-execution boundary.",
+          decision: "Retry timing is recommended, but execution remains bank-owned.",
+          follow: "If customer support asks, APIX can explain the decision.",
+        },
+        {
+          title: "Support explanation is prepared",
+          route: ["support", "gateway", "decision", "support"],
+          user: "Support agent needs to explain why the user saw a reminder.",
+          service: "ExplainabilityService",
+          calls: "RiskDecisionRepository.get_by_decision_id",
+          evaluated: "Risk score, reason codes, execution boundary, audience END_USER.",
+          decision: "A customer-safe explanation is returned.",
+          follow: "Bank can create a handoff into its own payment-health screen.",
+        },
+        {
+          title: "Bank handoff is created",
+          route: ["bank", "gateway", "handoff", "customer"],
+          user: "User is guided to bank-controlled payment health.",
+          service: "HandoffService",
+          calls: "Bank handoff repository and audit event write.",
+          evaluated: "Recommended action, target screen, authorization requirement, trace ID.",
+          decision: "Handoff is created as a non-execution bank flow.",
+          follow: "If the bank later attempts payment, the result is recorded back to APIX.",
+        },
+        {
+          title: "Outcome and analytics close the loop",
+          route: ["bankOps", "gateway", "outcome", "analytics", "risk"],
+          user: "Bank-owned payment attempt completes after customer action.",
+          service: "PaymentOutcomeService + ObligationAnalyticsService",
+          calls: "PaymentAttemptRepository, NudgeEventRepository, RiskDecisionRepository.",
+          evaluated: "Attempt status SUCCEEDED, nudge association, reason codes, success rate.",
+          decision: "Recovery uplift and reason-code performance become measurable.",
+          follow: "Risk/product can calibrate the system using observed outcomes, not assumptions.",
+        },
+      ];
+
+      const stage = document.querySelector("#stage");
+      const lineLayer = document.querySelector("#lineLayer");
+      const playBtn = document.querySelector("#playBtn");
+      const stepBtn = document.querySelector("#stepBtn");
+      const resetBtn = document.querySelector("#resetBtn");
+      const progressText = document.querySelector("#progressText");
+      const progressFill = document.querySelector("#progressFill");
+      const details = {
+        title: document.querySelector("#detailTitle"),
+        subtitle: document.querySelector("#detailSubtitle"),
+        user: document.querySelector("#detailUser"),
+        service: document.querySelector("#detailService"),
+        calls: document.querySelector("#detailCalls"),
+        eval: document.querySelector("#detailEval"),
+        decision: document.querySelector("#detailDecision"),
+        follow: document.querySelector("#detailFollow"),
+      };
+      let current = 0;
+      let playing = false;
+      let nodeElements = new Map();
+
+      function nodeCenter(id) {
+        const node = nodeElements.get(id);
+        const stageRect = stage.getBoundingClientRect();
+        const rect = node.getBoundingClientRect();
+        return {
+          x: rect.left - stageRect.left + rect.width / 2,
+          y: rect.top - stageRect.top + rect.height / 2,
+          left: rect.left - stageRect.left,
+          right: rect.left - stageRect.left + rect.width,
+          top: rect.top - stageRect.top,
+          bottom: rect.top - stageRect.top + rect.height,
+          width: rect.width,
+          height: rect.height,
+        };
+      }
+
+      function pathForRoute(route) {
+        const points = route.map(nodeCenter);
+        if (points.length < 2) return "";
+        let path = `M ${points[0].right} ${points[0].y}`;
+        for (let index = 1; index < points.length; index += 1) {
+          const prev = points[index - 1];
+          const next = points[index];
+          const startX = prev.right;
+          const startY = prev.y;
+          const endX = next.left;
+          const endY = next.y;
+          const sameOrReverseColumn = endX <= startX;
+          if (sameOrReverseColumn) {
+            const railX = Math.max(startX, endX) + 28 + index * 5;
+            path += ` C ${railX} ${startY}, ${railX} ${endY}, ${endX} ${endY}`;
+          } else {
+            const midX = (startX + endX) / 2;
+            path += ` C ${midX} ${startY}, ${midX} ${endY}, ${endX} ${endY}`;
+          }
+        }
+        return path;
+      }
+
+      function renderNodes() {
+        for (const item of nodes) {
+          const node = document.createElement("div");
+          node.className = `node ${item.type || ""}`;
+          node.dataset.id = item.id;
+          node.tabIndex = 0;
+          node.style.left = `${item.x}%`;
+          node.style.top = `${item.y}px`;
+          node.innerHTML = `<span class="node-step">${item.step}</span><b>${item.title}</b><small>${item.subtitle}</small>`;
+          node.addEventListener("click", () => {
+            const index = steps.findIndex((step) => step.route.includes(item.id));
+            if (index >= 0) activate(index);
+          });
+          stage.appendChild(node);
+          nodeElements.set(item.id, node);
+        }
+      }
+
+      function renderLines(activeRoute = []) {
+        lineLayer.innerHTML = "";
+        lineLayer.setAttribute("viewBox", `0 0 ${stage.clientWidth} ${stage.clientHeight}`);
+        const baseLinks = [
+          ["user", "bank"],
+          ["bank", "gateway"],
+          ["gateway", "consent"],
+          ["gateway", "balance"],
+          ["gateway", "obligation"],
+          ["obligation", "risk"],
+          ["risk", "recommend"],
+          ["recommend", "decision"],
+          ["decision", "audit"],
+          ["nudge", "customer"],
+          ["bankOps", "gateway"],
+          ["gateway", "outcome"],
+          ["outcome", "analytics"],
+          ["analytics", "risk"],
+          ["support", "gateway"],
+          ["gateway", "handoff"],
+        ];
+        for (const link of baseLinks) {
+          const path = document.createElementNS("http://www.w3.org/2000/svg", "path");
+          path.setAttribute("d", pathForRoute(link));
+          path.setAttribute("class", "flow-line");
+          lineLayer.appendChild(path);
+        }
+        if (activeRoute.length > 1) {
+          const active = document.createElementNS("http://www.w3.org/2000/svg", "path");
+          active.setAttribute("d", pathForRoute(activeRoute));
+          active.setAttribute("class", "flow-line active");
+          lineLayer.appendChild(active);
+        }
+      }
+
+      function activate(index) {
+        current = Math.max(0, Math.min(index, steps.length - 1));
+        const step = steps[current];
+        const passedNodes = new Set(steps.slice(0, current).flatMap((item) => item.route));
+        document.querySelectorAll(".node").forEach((node) => {
+          node.classList.toggle("active", step.route.includes(node.dataset.id));
+          node.classList.toggle("passed", passedNodes.has(node.dataset.id) && !step.route.includes(node.dataset.id));
+        });
+        renderLines(step.route);
+        progressText.textContent = `Step ${current + 1} of ${steps.length}`;
+        progressFill.style.width = `${((current + 1) / steps.length) * 100}%`;
+        details.title.textContent = step.title;
+        details.subtitle.textContent = `${step.route.map((id) => nodes.find((node) => node.id === id).title).join(" -> ")}`;
+        details.user.textContent = step.user;
+        details.service.textContent = step.service;
+        details.calls.textContent = step.calls;
+        details.eval.textContent = step.evaluated;
+        details.decision.textContent = step.decision;
+        details.follow.textContent = step.follow;
+      }
+
+      function nextStep() {
+        activate((current + 1) % steps.length);
+      }
+
+      async function play() {
+        if (playing) return;
+        playing = true;
+        playBtn.disabled = true;
+        for (let index = current; index < steps.length; index += 1) {
+          activate(index);
+          await new Promise((resolve) => setTimeout(resolve, 2300));
+        }
+        playing = false;
+        playBtn.disabled = false;
+      }
+
+      function reset() {
+        playing = false;
+        playBtn.disabled = false;
+        activate(0);
+      }
+
+      renderNodes();
+      renderLines(steps[0].route);
+      activate(0);
+      playBtn.addEventListener("click", play);
+      stepBtn.addEventListener("click", nextStep);
+      resetBtn.addEventListener("click", reset);
+      window.addEventListener("resize", () => activate(current));
+    </script>
+  </body>
+</html>
