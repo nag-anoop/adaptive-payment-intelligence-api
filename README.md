@@ -521,4 +521,4 @@ python scripts/check_docs_site.py
 
 ## License
 
-No license file is currently included. Add a `LICENSE` file before distributing or accepting external contributions.
+This project is licensed under the Apache License 2.0. See [LICENSE](LICENSE).
