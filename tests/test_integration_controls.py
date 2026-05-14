@@ -200,6 +200,33 @@ def test_scope_authorization_blocks_missing_scope(integration_client: TestClient
     assert response.json()["code"] == "AUTHORIZATION_ERROR"
 
 
+def test_invalid_api_key_is_rejected(integration_client: TestClient) -> None:
+    response = integration_client.post(
+        "/api/v1/mandates/risk",
+        json=risk_payload("DECISION_BAD_KEY"),
+        headers={**auth_headers("bad-key"), "X-API-Key": "wrong-api-key"},
+    )
+
+    assert response.status_code == 401
+    assert response.json()["code"] == "AUTHENTICATION_ERROR"
+
+
+def test_mutating_route_requires_idempotency_key(integration_client: TestClient) -> None:
+    headers = {
+        "X-Partner-Id": "BANK_001",
+        "X-API-Key": "demo-api-key-1234",
+    }
+
+    response = integration_client.post(
+        "/api/v1/mandates/risk",
+        json=risk_payload("DECISION_MISSING_IDEMPOTENCY"),
+        headers=headers,
+    )
+
+    assert response.status_code == 400
+    assert response.json()["code"] == "MISSING_IDEMPOTENCY_KEY"
+
+
 def test_new_intelligence_endpoints(integration_client: TestClient, db_session) -> None:
     risk = integration_client.post(
         "/api/v1/mandates/risk",
